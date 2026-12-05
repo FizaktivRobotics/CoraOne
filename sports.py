@@ -75,7 +75,7 @@ def area_scores(r, sport, sex):
         s["compozitie"] = lin(dist, 10, 0)
     else:
         s["compozitie"] = None
-    s["cardio"] = avg([lin(r.get("puls_repaus"), 90, 50), lin(r.get("scadere_puls"), 6, 30)])
+    s["cardio"] = avg([lin(r.get("puls_repaus"), 90, 50), lin(r.get("scadere_puls"), 4, 18)])
     s["recuperare"] = lin(r.get("hrv"), 15, 70)
     p = r.get("flotari") or {}
     t = p.get("tempo") or {}

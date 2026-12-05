@@ -71,7 +71,7 @@ def live_bpm(raw):
 def heart_rate_recovery(recovery_raw):
     """
     Pulsul imediat dupa efort (primele 8 s de pauza, cand senzorul sta nemiscat)
-    minus pulsul dupa ~60 s. Cu cat scade mai mult, cu atat mai buna e conditia.
+    minus pulsul dupa ~30 s. Cu cat scade mai mult, cu atat mai buna e conditia.
     """
     if len(recovery_raw) < FS * 16:
         return None, None, None

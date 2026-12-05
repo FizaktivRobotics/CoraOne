@@ -177,7 +177,7 @@ def build_pdf(summary, profile, path):
         <font size="6" color="{_color(s.get('potrivire'))}"><b>{_f(s.get('potrivire'))}</b></font> <span class="muted">/100</span></td>
       <td width="25%"><span class="muted">Puls în repaus</span><br><span class="big">{_f(a.get('puls'), ' BPM')}</span></td>
       <td width="25%"><span class="muted">Flotări</span><br><span class="big">{t.get('flotari', 0)} / 5</span></td>
-      <td width="25%"><span class="muted">Recuperare în 60 s</span><br><span class="big">{('−' + _f(d.get('scadere_puls'), ' BPM')) if d.get('scadere_puls') else '—'}</span></td>
+      <td width="25%"><span class="muted">Recuperare în 30 s</span><br><span class="big">{('−' + _f(d.get('scadere_puls'), ' BPM')) if d.get('scadere_puls') else '—'}</span></td>
     </tr></table>
     <p class="muted">Profil: {_e('bărbat' if profile.get('sex') == 'M' else 'femeie')}, {_e(profile.get('varsta'))} ani,
       {_e(profile.get('inaltime'))} cm, {_f(profile.get('greutate'), ' kg', 1)}, {_e(profile.get('antrenamente'))} antrenamente/săptămână.</p>

@@ -188,19 +188,19 @@ def make_steps(quick):
         {"key": "scan", "title": "Scanare corporală 360°",
          "instr": "Stai în picioare la 2–3 m de cameră, cu brațele ușor depărtate (formă de A). "
                   "Când pornește, rotește-te încet, pe loc, o tură completă.",
-         "dur": q(16, 8), "cam": "scan"},
+         "dur": q(8, 4), "cam": "scan"},
         {"key": "pre", "title": "ÎNAINTE de antrenament · puls în repaus",
          "instr": "Așază-te pe scaun, nemișcat. Senzorul de puls pe deget sau pe ureche. "
                   "Electrozii AD8232 pe triceps (spatele brațului). Respiră normal.",
-         "dur": q(30, 20), "cam": "idle"},
+         "dur": q(15, 10), "cam": "idle"},
         {"key": "pushups", "title": "ÎN TIMPUL antrenamentului · 5 flotări",
          "instr": "Așază-te cu lateralul spre cameră, tot corpul în cadru. Fă 5 flotări în ritmul tău "
                   "obișnuit: corpul drept, coborâre completă. Programul măsoară și tempoul.",
-         "reps": 5, "dur": q(60, 30), "cam": "pushups"},
+         "reps": 5, "dur": q(30, 15), "cam": "pushups"},
         {"key": "post", "title": "DUPĂ antrenament · recuperare",
          "instr": "Așază-te imediat pe scaun, nemișcat, cu senzorul de puls pus. "
-                  "Măsurăm cât de repede scade pulsul în primul minut.",
-         "dur": q(60, 30), "cam": "idle"},
+                  "Măsurăm cât de repede scade pulsul în primele 30 de secunde.",
+         "dur": q(30, 18), "cam": "idle"},
     ]
 
 # ============================================================================
@@ -975,7 +975,7 @@ class MainWindow(QMainWindow):
         # DUPA: recuperarea pulsului si HRV-ul dupa efort
         pulse_post, _ = self.hub.segment(*self.bounds["post"])
         r["scadere_puls"], r["puls_dupa_efort"], r["puls_final"] = sp.heart_rate_recovery(pulse_post)
-        m2 = sp.pulse_metrics(pulse_post[-FS * 20:])
+        m2 = sp.pulse_metrics(pulse_post[-FS * 15:])
         r["hrv_dupa"] = m2["rmssd"] if m2 else None
         # SCANARE + BODY FAT
         r["scanare"] = self.scanner.summary(self.profile["inaltime"])

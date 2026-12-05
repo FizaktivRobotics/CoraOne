@@ -6,7 +6,7 @@ Evolutia fata de evaluarea anterioara: progres, regres sau stabil, pentru fiecar
 METRICS = [
     ("puls_repaus", "Puls în repaus", " BPM", "jos", 2, 0),
     ("hrv", "HRV înainte de efort", " ms", "sus", 4, 0),
-    ("scadere_puls", "Recuperarea pulsului în 60 s", " BPM", "sus", 3, 0),
+    ("scadere_puls", "Recuperarea pulsului în 30 s", " BPM", "sus", 3, 0),
     ("flotari", "Flotări complete", "", "sus", 0, 0),
     ("cot_min_mediu", "Adâncimea flotării (cot)", "°", "jos", 3, 0),
     ("corp_drept_min", "Corp drept la flotări", "°", "sus", 2, 0),
