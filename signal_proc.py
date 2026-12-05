@@ -104,7 +104,7 @@ def emg_live_level(raw):
 
 def emg_metrics(effort_raw, rest_raw):
     """
-    Activarea musculara la fiecare genuflexiune si indicele de oboseala.
+    Activarea musculara la fiecare repetare (flotare) si indicele de oboseala.
     Indicele = activarea la ultimele repetari / activarea la primele.
     La acelasi efort, un muschi obosit are nevoie de mai multa activare,
     deci un indice mult peste 1 inseamna oboseala.

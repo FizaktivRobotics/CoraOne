@@ -60,7 +60,7 @@
 
 ### Firmware-ul (Arduino)
 
-Codul pentru ESP32 este în [`readiness_esp32/readiness_esp32.ino`](readiness_esp32/readiness_esp32.ino).
+Codul pentru ESP32 este în [`esp32_firmware/esp32_firmware.ino`](esp32_firmware/esp32_firmware.ino).
 
 1. În Arduino IDE instalează placa **esp32 by Espressif** și biblioteca **MFRC522** (miguelbalboa).
 2. Alege **Tools → Board → ESP32 Dev Module**, cu Serial Monitor la **115200**.
@@ -110,7 +110,7 @@ Cât timp rulează stația, telefonul din aceeași rețea WiFi poate deschide ap
 ├── server.py              serverul pentru aplicația de telefon
 ├── web/                   aplicația de telefon (PWA)
 ├── models/                modelul MediaPipe Pose
-└── readiness_esp32/       firmware-ul ESP32 (Arduino)
+└── esp32_firmware/        firmware-ul ESP32 (Arduino)
 ```
 
 ## Notă

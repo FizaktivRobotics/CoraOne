@@ -1,6 +1,6 @@
 """
 Tot ce tine de camera: MediaPipe Pose (puncte pe corp + silueta),
-scanarea corporala la 360 de grade si numararea flotarilor / genuflexiunilor.
+scanarea corporala la 360 de grade si numararea flotarilor.
 """
 import math
 import os
@@ -14,7 +14,7 @@ MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "models", "pose_landmarker_full.task")
 
 # indecsii punctelor MediaPipe
-NOSE, MOUTH_L, MOUTH_R = 0, 9, 10
+MOUTH_L, MOUTH_R = 9, 10
 L_SH, R_SH, L_EL, R_EL, L_WR, R_WR = 11, 12, 13, 14, 15, 16
 L_HIP, R_HIP, L_KNEE, R_KNEE, L_ANK, R_ANK = 23, 24, 25, 26, 27, 28
 CONNECTIONS = [(11, 12), (11, 13), (13, 15), (12, 14), (14, 16), (11, 23), (12, 24),
@@ -215,7 +215,7 @@ class BodyScanner:
 
 
 # ============================================================================
-#  Exercitii: flotari (din profil) si genuflexiuni (din fata)
+#  Exercitiu: flotari (filmate din profil)
 # ============================================================================
 class PushupCounter:
     """
@@ -320,68 +320,6 @@ class PushupCounter:
         }
 
 
-class SquatCounter:
-    """Genuflexiuni filmate din fata: adancime, genunchi spre interior, asimetrie."""
-
-    def __init__(self):
-        self.hip_hist, self.knee_hist = [], []
-        self.down = False
-        self.cur = None
-        self.reps = []
-        self.feedback = ""
-        self.level = 0.0
-
-    def update(self, lms, t):
-        lower = [L_HIP, R_HIP, L_KNEE, R_KNEE, L_ANK, R_ANK]
-        if lms is None or not np.all(lms[lower, 3] > 0.5):
-            self.feedback = "Fata spre camera, tot corpul in cadru"
-            return
-        hip_y = (lms[L_HIP, 1] + lms[R_HIP, 1]) / 2
-        knee_y = (lms[L_KNEE, 1] + lms[R_KNEE, 1]) / 2
-        self.hip_hist = (self.hip_hist + [hip_y])[-150:]
-        self.knee_hist = (self.knee_hist + [knee_y])[-150:]
-        hip_stand = np.percentile(self.hip_hist, 5)
-        thigh = np.median(self.knee_hist) - hip_stand
-        if thigh < 0.03:
-            return
-        depth = (hip_y - hip_stand) / thigh
-        self.level = float(np.clip(depth, 0, 1))
-        hip_w = abs(lms[L_HIP, 0] - lms[R_HIP, 0]) + 1e-6
-        ankle_w = abs(lms[L_ANK, 0] - lms[R_ANK, 0]) + 1e-6
-        m = {
-            "adancime": depth,
-            "genunchi_glezne": abs(lms[L_KNEE, 0] - lms[R_KNEE, 0]) / ankle_w,
-            "asimetrie": abs(lms[L_HIP, 1] - lms[R_HIP, 1]) / hip_w,
-        }
-        if depth > 0.45:
-            if not self.down or m["adancime"] > self.cur["adancime"]:
-                self.cur = m
-            self.down = True
-        elif depth < 0.15 and self.down:
-            self.down = False
-            self.reps.append(self.cur)
-            r = self.cur
-            if r["genunchi_glezne"] < 0.8:
-                self.feedback = "Impinge genunchii in afara!"
-            elif r["adancime"] < 0.6:
-                self.feedback = "Coboara mai jos"
-            elif r["asimetrie"] > 0.15:
-                self.feedback = "Greutatea egal pe ambele picioare"
-            else:
-                self.feedback = "Bine!"
-
-    def summary(self):
-        if not self.reps:
-            return None
-        a = lambda k: np.array([r[k] for r in self.reps])
-        return {
-            "repetari": len(self.reps),
-            "adancime_medie": float(a("adancime").mean()),
-            "genunchi_glezne_min": float(a("genunchi_glezne").min()),
-            "asimetrie_pct": float(a("asimetrie").mean() * 100),
-        }
-
-
 # ============================================================================
 #  Date false pentru --no-camera (ca aplicatia sa poata fi testata fara camera)
 # ============================================================================
@@ -405,8 +343,6 @@ class FakeCamera:
             lms, mask = self._scan(dt)
         elif self.mode == "pushups":
             lms = self._pushup(dt)
-        elif self.mode == "squats":
-            lms = self._squat(dt)
         if mask is not None:
             img[mask > 0.5] = (90, 90, 90)
         return img, lms, mask
@@ -455,15 +391,4 @@ class FakeCamera:
         for i, p in {L_SH: sh, L_EL: el, L_WR: wr, L_HIP: hip,
                      L_KNEE: (0.75, (hip[1] + 0.80) / 2), L_ANK: (0.88, 0.80)}.items():
             lms[i] = (p[0], p[1], 0, 1.0)
-        return lms
-
-    def _squat(self, dt):
-        d = (1 - math.cos(2 * math.pi * dt / 2.4)) / 2 * 0.9
-        lms = np.zeros((33, 4))
-        hip_y = 0.50 + 0.16 * d
-        for i, (x, y) in {11: (0.42, hip_y - 0.25), 12: (0.58, hip_y - 0.25),
-                          23: (0.45, hip_y), 24: (0.55, hip_y + 0.01 * d),
-                          25: (0.44 + 0.015 * d, 0.67), 26: (0.56 - 0.015 * d, 0.67),
-                          27: (0.43, 0.86), 28: (0.57, 0.86)}.items():
-            lms[i] = (x, y, 0.0, 1.0)
         return lms
