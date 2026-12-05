@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
+  <rect width="1200" height="320" rx="24" fill="#0e131d"/>
+  <g transform="translate(110 160)">
+    <circle r="92" fill="none" stroke="#3dd9b3" stroke-width="16"/>
+    <polyline points="-74,7 -35,7 -19,-30 3,41 22,-11 34,7 74,7" fill="none"
+              stroke="#ef5b7a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="250" y="168" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="88"
+        font-weight="700" letter-spacing="4" fill="#e6edf6">Octa<tspan fill="#3dd9b3">One</tspan></text>
+  <text x="254" y="222" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28"
+        fill="#8a97ab">Stație de evaluare a sportivilor · by FIZAKTIV</text>
+</svg>
