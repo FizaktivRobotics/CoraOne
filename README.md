@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="OctaOne by Fizaktiv" width="100%">
+  <img src="docs/banner.svg" alt="CoraOne by Fizaktiv" width="100%">
 </p>
 
 <p align="center">
@@ -17,9 +17,9 @@
 
 ---
 
-## Ce este OctaOne
+## Ce este CoraOne
 
-**OctaOne** este stația de evaluare sportivă dezvoltată de **Fizaktiv**. Sportivul își apropie cardul, iar stația îi măsoară starea înainte, în timpul și după efort. La final primește un raport cu recomandări adaptate sportului său.
+**CoraOne** este stația de evaluare sportivă dezvoltată de **Fizaktiv**. Sportivul își apropie cardul, iar stația îi măsoară starea înainte, în timpul și după efort. La final primește un raport cu recomandări adaptate sportului său.
 
 | | |
 |---|---|
@@ -66,7 +66,7 @@ Codul pentru ESP32 este în [`esp32_firmware/esp32_firmware.ino`](esp32_firmware
 2. Alege **Tools → Board → ESP32 Dev Module**, cu Serial Monitor la **115200**.
 3. Încarcă programul pe placă.
 
-Setarea `MOD_PLOTTER` din cod alege modul de lucru: `false` pentru aplicația OctaOne, `true` pentru grafice live în Serial Plotter.
+Setarea `MOD_PLOTTER` din cod alege modul de lucru: `false` pentru aplicația CoraOne, `true` pentru grafice live în Serial Plotter.
 
 Comenzi în Serial Monitor: `C` calibrează EMG, `L` listează cardurile, `X` șterge cardurile, `Q` mod silențios.
 
@@ -79,7 +79,7 @@ pip install -r requirements.txt
 ```
 
 ```bash
-python app.py --port COM3            # cu stația OctaOne conectată (ESP32 + senzori)
+python app.py --port COM3            # cu stația CoraOne conectată (ESP32 + senzori)
 python app.py --demo                 # senzori simulați, cu camera
 python app.py --demo --no-camera     # fără senzori și fără cameră
 ```
@@ -113,9 +113,26 @@ Cât timp rulează stația, telefonul din aceeași rețea WiFi poate deschide ap
 └── esp32_firmware/        firmware-ul ESP32 (Arduino)
 ```
 
+## Plan de afaceri
+
+CoraOne se vinde ca **kit de senzori** (ESP32, AD8232, senzor de puls, RFID, în carcasă proprie), fabricat în loturi de 500 de bucăți, împreună cu **aplicația CoraOne** pe abonament. Aplicația rulează pe laptopul sau telefonul clientului și folosește camera acestuia. FIZAKTIV se ocupă în România de testare, vânzare, suport și mentenanța aplicației.
+
+| | |
+|---|---|
+| **Preț kit** | 1.850 lei + TVA |
+| **Abonament aplicație** | 25 lei / lună sau 170 lei / an |
+| **Cost direct pe kit** | 161 lei |
+| **Investiție inițială** | 80.710 lei |
+| **Necesar total de finanțare** | 213.448 lei |
+| **Profit net estimat** | -35.302 lei (anul 1) · 275.327 lei (anul 2) · 948.657 lei (anul 3) |
+
+📄 Planul complet de producție și costuri: [PDF](docs/Plan_afaceri_CoraOne.pdf) · [Word](docs/Plan_afaceri_CoraOne.docx)
+
+Toate valorile sunt estimări și trebuie confirmate prin oferte reale.
+
 ## Notă
 
-OctaOne este un prototip. Pragurile și estimările (body fat, calorii, scoruri) sunt orientative și nu înlocuiesc un medic, un nutriționist sau un antrenor. Pentru sportivii sub 18 ani, aplicația nu propune deficit caloric.
+CoraOne este un prototip. Pragurile și estimările (body fat, calorii, scoruri) sunt orientative și nu înlocuiesc un medic, un nutriționist sau un antrenor. Pentru sportivii sub 18 ani, aplicația nu propune deficit caloric.
 
 Datele sportivilor (`data/`) rămân doar pe stație și nu sunt incluse în acest repository.
 
@@ -131,5 +148,5 @@ Realizat de echipa **Pescarii** la **PoliHack v.20**:
 ---
 
 <p align="center">
-  <b>OctaOne</b> · © 2026 <b>FIZAKTIV</b>. Toate drepturile rezervate.
+  <b>CoraOne</b> · © 2026 <b>FIZAKTIV</b>. Toate drepturile rezervate.
 </p>

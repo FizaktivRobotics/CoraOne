@@ -10,7 +10,7 @@
 //=============================================================================
 
 // ============================================================================
-//  OCTAONE by FIZAKTIV - firmware ESP32 DevKit V1  (versiunea 2, optimizata)
+//  CORAONE by FIZAKTIV - firmware ESP32 DevKit V1  (versiunea 2, optimizata)
 //
 //  Senzori:
 //    - AD8232 pus pe muschi  -> contractia musculara (EMG), nivel 0..1023
