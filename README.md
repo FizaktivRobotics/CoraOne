@@ -48,6 +48,11 @@
 
 ## Hardware
 
+<p align="center">
+  <a href="docs/schema_circuit_CoraOne.svg"><img src="docs/schema_circuit_CoraOne.svg" alt="Schema electrică CoraOne" width="100%"></a>
+  <br><sub>Schema de conexiuni, schema bloc și amplasarea în carcasă (CO-HW-001, format A3). Click pe imagine pentru varianta mare.</sub>
+</p>
+
 | Componentă | Rol | Conexiune la ESP32 |
 |---|---|---|
 | **ESP32 DevKit V1** | Citește senzorii la 500 Hz și trimite datele pe USB | — |
