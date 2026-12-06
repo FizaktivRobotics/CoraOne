@@ -10,7 +10,7 @@
 //=============================================================================
 
 // ============================================================================
-//  CORAONE by FIZAKTIV - ESP32 DevKit V1 firmware  (version 2, optimised)
+//  CORAONE by PESCARII - ESP32 DevKit V1 firmware  (version 2, optimised)
 //
 //  Sensors:
 //    - AD8232 placed on a muscle -> muscle contraction (EMG), level 0..1023

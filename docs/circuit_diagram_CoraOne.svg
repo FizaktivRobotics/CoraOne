@@ -367,7 +367,7 @@
 <polyline points="258,277.5 409,277.5" fill="none" stroke="#111" stroke-width="0.35" stroke-linejoin="round"/>
 <polyline points="333,266 333,289" fill="none" stroke="#111" stroke-width="0.35" stroke-linejoin="round"/>
 <polyline points="371,266 371,289" fill="none" stroke="#111" stroke-width="0.35" stroke-linejoin="round"/>
-<text x="261" y="259.5" font-size="3.6" text-anchor="start" font-weight="bold" fill="#1AA385" >FIZAKTIV</text>
+<text x="261" y="259.5" font-size="3.6" text-anchor="start" font-weight="bold" fill="#1AA385" >PESCARII</text>
 <text x="261" y="264" font-size="3.0" text-anchor="start" font-weight="bold" fill="#111" >CoraOne – circuit diagram and layout</text>
 <text x="406" y="259.5" font-size="2.6" text-anchor="end" font-weight="normal" fill="#555" >Next-Gen Sports Tech</text>
 <text x="406" y="264" font-size="2.6" text-anchor="end" font-weight="normal" fill="#555" >Târgu Mureș</text>

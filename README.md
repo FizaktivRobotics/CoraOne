@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="CoraOne by Fizaktiv" width="100%">
+  <img src="docs/banner.svg" alt="CoraOne by Pescarii" width="100%">
 </p>
 
 <p align="center">
@@ -12,14 +12,14 @@
   <img alt="ESP32" src="https://img.shields.io/badge/ESP32-Arduino-3dd9b3?logo=espressif&logoColor=white">
   <img alt="Qt" src="https://img.shields.io/badge/UI-PySide6-3dd9b3?logo=qt&logoColor=white">
   <img alt="MediaPipe" src="https://img.shields.io/badge/Vision-MediaPipe-3dd9b3">
-  <img alt="Fizaktiv" src="https://img.shields.io/badge/by-FIZAKTIV-ef5b7a">
+  <img alt="Pescarii" src="https://img.shields.io/badge/by-PESCARII-ef5b7a">
 </p>
 
 ---
 
 ## What is CoraOne
 
-**CoraOne** is the sports assessment station developed by **Fizaktiv**. The athlete taps their card, and the station measures their condition before, during and after exercise. At the end they get a report with recommendations tailored to their sport.
+**CoraOne** is the sports assessment station developed by **Pescarii**. The athlete taps their card, and the station measures their condition before, during and after exercise. At the end they get a report with recommendations tailored to their sport.
 
 | | |
 |---|---|
@@ -122,7 +122,7 @@ The data keys saved on the station (for example `nume`, `flotari`, `puls_repaus`
 
 ## Business plan
 
-CoraOne is sold as a **sensor kit** (ESP32, AD8232, pulse sensor, RFID, in a custom enclosure), manufactured in batches of 500 units, together with the **CoraOne app** on a subscription. The app runs on the customer's laptop or phone and uses its camera. FIZAKTIV handles testing, sales, support and app maintenance in Romania.
+CoraOne is sold as a **sensor kit** (ESP32, AD8232, pulse sensor, RFID, in a custom enclosure), manufactured in batches of 500 units, together with the **CoraOne app** on a subscription. The app runs on the customer's laptop or phone and uses its camera. PESCARII handles testing, sales, support and app maintenance in Romania.
 
 | | |
 |---|---|
@@ -155,5 +155,5 @@ Built by team **Pescarii** at **PoliHack v.20**:
 ---
 
 <p align="center">
-  <b>CoraOne</b> · © 2026 <b>FIZAKTIV</b>. All rights reserved.
+  <b>CoraOne</b> · © 2026 <b>PESCARII</b>. All rights reserved.
 </p>
