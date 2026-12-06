@@ -1,6 +1,6 @@
 {
-  "name": "Readiness Station",
-  "short_name": "Readiness",
+  "name": "CoraOne",
+  "short_name": "CoraOne",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0e131d",

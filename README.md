@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <b>Stația care îți spune dacă ești gata de antrenament.</b><br>
-  Puls, HRV, activare musculară, scanare corporală și tehnica mișcării, într-o singură evaluare.
+  <b>The station that tells you whether you are ready to train.</b><br>
+  Heart rate, HRV, muscle activation, body scan and movement technique, in a single assessment.
 </p>
 
 <p align="center">
@@ -17,141 +17,143 @@
 
 ---
 
-## Ce este CoraOne
+## What is CoraOne
 
-**CoraOne** este stația de evaluare sportivă dezvoltată de **Fizaktiv**. Sportivul își apropie cardul, iar stația îi măsoară starea înainte, în timpul și după efort. La final primește un raport cu recomandări adaptate sportului său.
+**CoraOne** is the sports assessment station developed by **Fizaktiv**. The athlete taps their card, and the station measures their condition before, during and after exercise. At the end they get a report with recommendations tailored to their sport.
 
 | | |
 |---|---|
-| 🪪 **Identificare RFID** | Fiecare sportiv are un card. Profilul și istoricul evaluărilor se încarcă automat. |
-| ❤️ **Puls și HRV** | Pulsul în repaus, intervalele R-R, variabilitatea ritmului cardiac și recuperarea după efort. |
-| 💪 **Activare musculară** | Senzorul AD8232 pus pe mușchi măsoară cât de tare lucrează mușchiul și oboseala lui. |
-| 📷 **Viziune computerizată** | Scanare corporală la 360°, numărarea flotărilor și analiza tehnicii și a tempoului (MediaPipe Pose). |
-| 📊 **Rezultate pe sport** | Scoruri pe zone, evoluția față de evaluarea anterioară, estimarea body fat și recomandări calorice. |
-| 🤖 **Antrenor AI** | Explică rezultatele pe înțelesul sportivului (Claude). Fără internet, folosește texte construite din reguli. |
-| 📱 **Aplicație de telefon** | Datele live și rapoartele se văd de pe telefon, prin codul QR afișat pe stație. |
-| 📄 **Raport PDF** | Toate rezultatele pe o pagină A4, gata de printat sau de trimis. |
+| 🪪 **RFID identification** | Every athlete has a card. Their profile and assessment history load automatically. |
+| ❤️ **Heart rate and HRV** | Resting heart rate, R-R intervals, heart rate variability and recovery after exercise. |
+| 💪 **Muscle activation** | The AD8232 sensor placed on the muscle measures how hard the muscle works and how it tires. |
+| 📷 **Computer vision** | 360° body scan, push-up counting and technique and tempo analysis (MediaPipe Pose). |
+| 📊 **Sport-specific results** | Scores by area, progress since the previous assessment, body fat estimate and calorie recommendations. |
+| 🤖 **AI coach** | Explains the results in plain language (Claude). Without internet, it uses rule-based texts. |
+| 📱 **Phone app** | Live data and reports can be viewed on a phone, through the QR code shown on the station. |
+| 📄 **PDF report** | All results on one A4 page, ready to print or send. |
 
-## Cum funcționează o evaluare
+## How an assessment works
 
 ```
- Card RFID ─► Profil ─► Scanare 360° ─► ÎNAINTE: puls, HRV ─► ÎN TIMPUL: 5 flotări ─► DUPĂ: recuperare ─► Raport
+ RFID card ─► Profile ─► 360° scan ─► BEFORE: heart rate, HRV ─► DURING: 5 push-ups ─► AFTER: recovery ─► Report
 ```
 
-1. Sportivul își apropie cardul de cititorul RC522. Se încarcă profilul sau se creează unul nou.
-2. Completează datele: sex, vârstă, înălțime, greutate, circumferințe, antrenamente pe săptămână.
-3. Se rotește 360° în fața camerei pentru scanarea corporală.
-4. **Înainte de efort:** puls în repaus, intervale R-R, HRV.
-5. **În timpul efortului:** 5 flotări. Camera urmărește tehnica și tempoul, iar AD8232 urmărește mușchiul.
-6. **După efort:** cât de repede revine pulsul.
-7. **Rezultate:** tab-urile Sport, Evoluție, Nutriție și Tempo, plus raportul PDF.
+1. The athlete holds their card to the RC522 reader. Their profile loads, or a new one is created.
+2. They fill in their data: sex, age, height, weight, circumferences, training sessions per week.
+3. They turn 360° in front of the camera for the body scan.
+4. **Before exercise:** resting heart rate, R-R intervals, HRV.
+5. **During exercise:** 5 push-ups. The camera tracks technique and tempo, and the AD8232 tracks the muscle.
+6. **After exercise:** how quickly the heart rate comes down.
+7. **Results:** the Sport, Progress, Nutrition and Tempo tabs, plus the PDF report.
 
 ## Hardware
 
 <p align="center">
-  <a href="docs/schema_circuit_CoraOne.svg"><img src="docs/schema_circuit_CoraOne.svg" alt="Schema electrică CoraOne" width="100%"></a>
-  <br><sub>Schema de conexiuni, schema bloc și amplasarea în carcasă (CO-HW-001, format A3). Click pe imagine pentru varianta mare.</sub>
+  <a href="docs/circuit_diagram_CoraOne.svg"><img src="docs/circuit_diagram_CoraOne.svg" alt="CoraOne circuit diagram" width="100%"></a>
+  <br><sub>Wiring diagram, block diagram and enclosure layout (CO-HW-001, A3 format). Click the image for the full-size version.</sub>
 </p>
 
-| Componentă | Rol | Conexiune la ESP32 |
+| Component | Role | Connection to the ESP32 |
 |---|---|---|
-| **ESP32 DevKit V1** | Citește senzorii la 500 Hz și trimite datele pe USB | — |
-| **Senzor de puls (PPG)** | BPM și intervale R-R | `S → VP (GPIO36)`, `+ → 3V3`, `- → GND` |
-| **AD8232** | Contracția musculară (EMG) | `OUTPUT → D35`, `LO+ → D32`, `LO- → D33`, `3.3V → 3V3` |
-| **RC522 (RFID)** | Cardurile sportivilor | `SDA → D5`, `SCK → D18`, `MOSI → D23`, `MISO → D19`, `RST → D4`, `3.3V → 3V3` |
-| **Cameră web** | Scanare corporală și analiza mișcării | USB la laptop |
+| **ESP32 DevKit V1** | Reads the sensors at 500 Hz and sends the data over USB | — |
+| **Pulse sensor (PPG)** | BPM and R-R intervals | `S → VP (GPIO36)`, `+ → 3V3`, `- → GND` |
+| **AD8232** | Muscle contraction (EMG) | `OUTPUT → D35`, `LO+ → D32`, `LO- → D33`, `3.3V → 3V3` |
+| **RC522 (RFID)** | The athletes' cards | `SDA → D5`, `SCK → D18`, `MOSI → D23`, `MISO → D19`, `RST → D4`, `3.3V → 3V3` |
+| **Webcam** | Body scan and movement analysis | USB to the laptop |
 
-> ⚠️ RC522 se alimentează **doar la 3.3V**, niciodată la 5V.
+> ⚠️ The RC522 must be powered **at 3.3V only**, never at 5V.
 
-### Firmware-ul (Arduino)
+### The firmware (Arduino)
 
-Codul pentru ESP32 este în [`esp32_firmware/esp32_firmware.ino`](esp32_firmware/esp32_firmware.ino).
+The ESP32 code is in [`esp32_firmware/esp32_firmware.ino`](esp32_firmware/esp32_firmware.ino).
 
-1. În Arduino IDE instalează placa **esp32 by Espressif** și biblioteca **MFRC522** (miguelbalboa).
-2. Alege **Tools → Board → ESP32 Dev Module**, cu Serial Monitor la **115200**.
-3. Încarcă programul pe placă.
+1. In the Arduino IDE, install the **esp32 by Espressif** board package and the **MFRC522** library (miguelbalboa).
+2. Select **Tools → Board → ESP32 Dev Module**, with the Serial Monitor at **115200**.
+3. Upload the program to the board.
 
-Setarea `MOD_PLOTTER` din cod alege modul de lucru: `false` pentru aplicația CoraOne, `true` pentru grafice live în Serial Plotter.
+The `PLOTTER_MODE` setting in the code chooses the operating mode: `false` for the CoraOne app, `true` for live charts in the Serial Plotter.
 
-Comenzi în Serial Monitor: `C` calibrează EMG, `L` listează cardurile, `X` șterge cardurile, `Q` mod silențios.
+Serial Monitor commands: `C` calibrates the EMG, `L` lists the cards, `X` deletes the cards, `Q` quiet mode.
 
-Fișierul `.ino` conține și ghidul complet de folosire a senzorilor: așezarea electrozilor, presiunea senzorului de puls și reducerea zgomotului.
+The `.ino` file also contains the full guide to using the sensors: electrode placement, pulse sensor pressure and noise reduction.
 
-## Instalare și rulare
+## Installation and running
 
 ```bash
 pip install -r requirements.txt
 ```
 
 ```bash
-python app.py --port COM3            # cu stația CoraOne conectată (ESP32 + senzori)
-python app.py --demo                 # senzori simulați, cu camera
-python app.py --demo --no-camera     # fără senzori și fără cameră
+python app.py --port COM3            # with the CoraOne station connected (ESP32 + sensors)
+python app.py --demo                 # simulated sensors, with the camera
+python app.py --demo --no-camera     # no sensors and no camera
 ```
 
-Opțiuni: `--quick` (pași mai scurți), `--camera 1` (altă cameră).
+Options: `--quick` (shorter steps), `--camera 1` (another camera).
 
-Pentru antrenorul AI, setează variabila de mediu `ANTHROPIC_API_KEY`. Fără ea, aplicația merge normal și generează explicațiile din reguli.
+For the AI coach, set the `ANTHROPIC_API_KEY` environment variable. Without it, the app works normally and builds the explanations from rules.
 
-### Aplicația de telefon
+### The phone app
 
-Cât timp rulează stația, telefonul din aceeași rețea WiFi poate deschide aplicația web scanând codul QR de pe ecranul de start. Accesul e protejat cu un cod nou la fiecare pornire.
+While the station is running, a phone on the same WiFi network can open the web app by scanning the QR code on the start screen. Access is protected by a new code every time the program starts.
 
-## Structura proiectului
+## Project structure
 
 ```
-├── app.py                 aplicația desktop (fluxul evaluării și interfața)
-├── sensors.py             datele de la ESP32 sau simulatorul pentru demo
-├── signal_proc.py         puls, HRV, recuperare, activarea și oboseala mușchiului
-├── vision.py              camera: MediaPipe Pose, scanarea 360°, numărarea repetărilor
-├── tempo.py               tempoul flotărilor și sugestii
-├── body_fat.py            estimarea grăsimii corporale (US Navy + Deurenberg)
-├── nutrition.py           recomandarea calorică: menținere, deficit sau surplus
-├── sports.py              profilurile sporturilor și scorurile pe zone
-├── progress.py            evoluția față de evaluarea anterioară
-├── ai_coach.py            antrenorul AI
-├── report_pdf.py          raportul PDF
-├── profiles.py            profilurile sportivilor, legate de cardul RFID
-├── server.py              serverul pentru aplicația de telefon
-├── web/                   aplicația de telefon (PWA)
-├── models/                modelul MediaPipe Pose
-└── esp32_firmware/        firmware-ul ESP32 (Arduino)
+├── app.py                 the desktop app (assessment flow and interface)
+├── sensors.py             data from the ESP32, or the simulator for the demo
+├── signal_proc.py         heart rate, HRV, recovery, muscle activation and fatigue
+├── vision.py              camera: MediaPipe Pose, 360° scan, repetition counting
+├── tempo.py               push-up tempo and suggestions
+├── body_fat.py            body fat estimate (US Navy + Deurenberg)
+├── nutrition.py           calorie recommendation: maintenance, deficit or surplus
+├── sports.py              sport profiles and scores by area
+├── progress.py            progress since the previous assessment
+├── ai_coach.py            the AI coach
+├── report_pdf.py          the PDF report
+├── profiles.py            athlete profiles, linked to the RFID card
+├── server.py              the server for the phone app
+├── web/                   the phone app (PWA)
+├── models/                the MediaPipe Pose model
+└── esp32_firmware/        the ESP32 firmware (Arduino)
 ```
 
-## Plan de afaceri
+The data keys saved on the station (for example `nume`, `flotari`, `puls_repaus`) are kept in Romanian, so that data recorded by earlier versions keeps working.
 
-CoraOne se vinde ca **kit de senzori** (ESP32, AD8232, senzor de puls, RFID, în carcasă proprie), fabricat în loturi de 500 de bucăți, împreună cu **aplicația CoraOne** pe abonament. Aplicația rulează pe laptopul sau telefonul clientului și folosește camera acestuia. FIZAKTIV se ocupă în România de testare, vânzare, suport și mentenanța aplicației.
+## Business plan
+
+CoraOne is sold as a **sensor kit** (ESP32, AD8232, pulse sensor, RFID, in a custom enclosure), manufactured in batches of 500 units, together with the **CoraOne app** on a subscription. The app runs on the customer's laptop or phone and uses its camera. FIZAKTIV handles testing, sales, support and app maintenance in Romania.
 
 | | |
 |---|---|
-| **Preț kit** | 1.850 lei + TVA |
-| **Abonament aplicație** | 25 lei / lună sau 170 lei / an |
-| **Cost direct pe kit** | 161 lei |
-| **Investiție inițială** | 80.710 lei |
-| **Necesar total de finanțare** | 213.448 lei |
-| **Profit net estimat** | -35.302 lei (anul 1) · 275.327 lei (anul 2) · 948.657 lei (anul 3) |
+| **Kit price** | 1,850 RON + VAT |
+| **App subscription** | 25 RON / month or 170 RON / year |
+| **Direct cost per kit** | 161 RON |
+| **Initial investment** | 80,710 RON |
+| **Total funding required** | 213,448 RON |
+| **Estimated net profit** | −35,302 RON (year 1) · 275,327 RON (year 2) · 948,657 RON (year 3) |
 
-📄 Planul complet de producție și costuri: [PDF](docs/Plan_afaceri_CoraOne.pdf) · [Word](docs/Plan_afaceri_CoraOne.docx)
+📄 The full production and cost plan: [PDF](docs/Business_plan_CoraOne.pdf) · [Word](docs/Business_plan_CoraOne.docx)
 
-Toate valorile sunt estimări și trebuie confirmate prin oferte reale.
+All figures are estimates and must be confirmed with real quotes.
 
-## Notă
+## Note
 
-CoraOne este un prototip. Pragurile și estimările (body fat, calorii, scoruri) sunt orientative și nu înlocuiesc un medic, un nutriționist sau un antrenor. Pentru sportivii sub 18 ani, aplicația nu propune deficit caloric.
+CoraOne is a prototype. The thresholds and estimates (body fat, calories, scores) are indicative and do not replace a doctor, a nutritionist or a coach. For athletes under 18, the app does not suggest a calorie deficit.
 
-Datele sportivilor (`data/`) rămân doar pe stație și nu sunt incluse în acest repository.
+The athletes' data (`data/`) stays on the station only and is not included in this repository.
 
-## Echipa
+## Team
 
-Realizat de echipa **Pescarii** la **PoliHack v.20**:
+Built by team **Pescarii** at **PoliHack v.20**:
 
 - **Florea David** — software
 - **Dan David** — hardware
 - **Covrig Alessio** — design
-- **Kiss Cezar** — documentație
+- **Kiss Cezar** — documentation
 
 ---
 
 <p align="center">
-  <b>CoraOne</b> · © 2026 <b>FIZAKTIV</b>. Toate drepturile rezervate.
+  <b>CoraOne</b> · © 2026 <b>FIZAKTIV</b>. All rights reserved.
 </p>

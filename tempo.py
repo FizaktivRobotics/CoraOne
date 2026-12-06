@@ -1,16 +1,16 @@
 """
-Tempoul flotarilor si sugestii pentru imbunatatirea lui.
+Push-up tempo and suggestions for improving it.
 
-Notatia tempo are 4 numere, in secunde:  coborare - jos - urcare - sus
-Pentru flotari controlate, o tinta des folosita la antrenament e 2-0-1-0:
-2 s coborare controlata, fara pauza jos, urcare in ~1 s, fara pauza sus.
-Pragurile de mai jos sunt orientative, pentru un prototip.
+Tempo notation has 4 numbers, in seconds:  down - bottom - up - top
+For controlled push-ups, a target often used in training is 2-0-1-0:
+2 s controlled descent, no pause at the bottom, up in ~1 s, no pause at the top.
+The thresholds below are indicative, for a prototype.
 """
 
 TARGET = {"coborare": 2.0, "jos": 0.0, "urcare": 1.0, "sus": 0.0}
 
-# sporturile in care conteaza mai mult forta explozivei (urcare rapida)
-EXPLOSIVE = {"Box / arte marțiale", "Sprint / atletism", "Volei", "Baschet", "Tenis"}
+# sports where explosive strength (a fast push up) matters more
+EXPLOSIVE = {"Boxing / martial arts", "Sprint / athletics", "Volleyball", "Basketball", "Tennis"}
 
 
 def notation(t):
@@ -19,7 +19,7 @@ def notation(t):
 
 
 def score(t):
-    """0-100: cat de aproape e de un tempo controlat si constant."""
+    """0-100: how close it is to a controlled, steady tempo."""
     if not t:
         return None
     pts = []
@@ -32,39 +32,39 @@ def score(t):
 
 
 def suggestions(t, sport=None):
-    """Lista de sugestii concrete, cele mai importante primele."""
+    """A list of concrete suggestions, the most important first."""
     if not t:
-        return ["Nu s-au putut analiza repetarile: lateralul spre camera, tot corpul in cadru."]
+        return ["The repetitions could not be analysed: side towards the camera, whole body in frame."]
     out = []
     if t["coborare"] < 1.0:
-        out.append(f"**Coborârea e prea rapidă** ({t['coborare']:.1f} s). Coboară controlat, în ~2 secunde: "
-                   "mușchii lucrează mai mult și umerii sunt protejați. Numără în gând „unu-doi” la coborâre.")
+        out.append(f"**The descent is too fast** ({t['coborare']:.1f} s). Lower yourself under control, in ~2 seconds: "
+                   "the muscles work harder and your shoulders are protected. Count “one-two” in your head on the way down.")
     elif t["coborare"] > 3.5:
-        out.append(f"**Coborârea e foarte lentă** ({t['coborare']:.1f} s). E bine pentru control, dar pentru "
-                   "un set normal țintește ~2 secunde, ca să poți face mai multe repetări de calitate.")
+        out.append(f"**The descent is very slow** ({t['coborare']:.1f} s). Good for control, but for "
+                   "a normal set aim for ~2 seconds, so you can do more quality repetitions.")
     if t["jos"] > 1.0:
-        out.append(f"**Stai prea mult jos** ({t['jos']:.1f} s). Pauza lungă jos înseamnă de obicei lipsă de forță "
-                   "la pornirea urcării. Lucrează flotări cu pauză scurtă controlată (0.5 s) și apoi urcă imediat.")
+        out.append(f"**You stay at the bottom too long** ({t['jos']:.1f} s). A long pause at the bottom usually means "
+                   "a lack of strength when starting the push. Practise push-ups with a short controlled pause (0.5 s), then push up straight away.")
     elif t["jos"] < 0.1 and t["coborare"] < 0.8:
-        out.append("**Ricoșezi jos.** Folosești elasticitatea, nu mușchii. Oprește mișcarea o clipă jos, "
-                   "fără să atingi pământul cu pieptul.")
+        out.append("**You bounce at the bottom.** You are using elasticity, not your muscles. Stop the movement for a moment at the bottom, "
+                   "without touching the floor with your chest.")
     if t["urcare"] > 1.8:
-        tip = ("flotări pe genunchi sau cu mâinile pe o bancă, ca să lucrezi viteza de urcare"
-               if t["urcare"] > 2.5 else "seturi scurte, de 3–5 flotări, împinse cât mai rapid")
-        out.append(f"**Urcarea e lentă** ({t['urcare']:.1f} s): semn de forță insuficientă sau de oboseală. "
-                   f"Încearcă {tip}.")
+        tip = ("knee push-ups or push-ups with your hands on a bench, to work on pushing speed"
+               if t["urcare"] > 2.5 else "short sets of 3–5 push-ups, pushed as fast as possible")
+        out.append(f"**The push up is slow** ({t['urcare']:.1f} s): a sign of insufficient strength or fatigue. "
+                   f"Try {tip}.")
     elif sport in EXPLOSIVE and t["urcare"] > 0.9:
-        out.append(f"Pentru {sport.lower()} contează explozia: împinge mai rapid la urcare "
-                   f"(acum {t['urcare']:.1f} s, țintă sub 0.8 s), păstrând coborârea controlată.")
+        out.append(f"For {sport.lower()} explosiveness matters: push up faster "
+                   f"(now {t['urcare']:.1f} s, target under 0.8 s), while keeping the descent controlled.")
     if t["cv"] > 0.20:
-        out.append(f"**Ritmul nu e constant** (variație {t['cv'] * 100:.0f}%). Păstrează același tempo la fiecare "
-                   "repetare; te poate ajuta un metronom (de exemplu 60 de bătăi pe minut: 2 bătăi jos, 1 sus).")
+        out.append(f"**The rhythm is not steady** (variation {t['cv'] * 100:.0f}%). Keep the same tempo on every "
+                   "repetition; a metronome can help (for example 60 beats per minute: 2 beats down, 1 up).")
     if t["incetinire"] > 1.3:
-        out.append(f"**Ultimele repetări sunt cu {(t['incetinire'] - 1) * 100:.0f}% mai lente** decât primele: "
-                   "obosești repede. Crește volumul treptat (de exemplu 3 serii, +1 repetare pe săptămână).")
+        out.append(f"**The last repetitions are {(t['incetinire'] - 1) * 100:.0f}% slower** than the first: "
+                   "you tire quickly. Increase volume gradually (for example 3 sets, +1 repetition per week).")
     if t.get("sus") is not None and t["sus"] > 2.0:
-        out.append(f"**Pauze lungi sus** ({t['sus']:.1f} s). Pentru rezistență, încearcă să legi repetările "
-                   "fără să te odihnești sus.")
+        out.append(f"**Long pauses at the top** ({t['sus']:.1f} s). For endurance, try to link the repetitions "
+                   "without resting at the top.")
     if not out:
-        out.append("Tempoul e controlat și constant. Pasul următor: menține tempoul și crește numărul de repetări.")
+        out.append("Your tempo is controlled and steady. Next step: keep the tempo and increase the number of repetitions.")
     return out

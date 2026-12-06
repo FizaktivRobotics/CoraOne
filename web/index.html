@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e131d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Readiness">
+<meta name="apple-mobile-web-app-title" content="CoraOne">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>Readiness Station</title>
+<title>CoraOne</title>
 <style>
   :root {
     --bg: #0e131d; --panel: #121927; --card: #161e2c; --line: #232e42;
@@ -76,21 +76,24 @@
 </head>
 <body>
 <header>
-  <button class="back" id="back" onclick="history.back()">‹ Înapoi</button>
-  <img src="icon.svg" alt=""><h1 id="title">READINESS</h1>
+  <button class="back" id="back" onclick="history.back()">‹ Back</button>
+  <img src="icon.svg" alt=""><h1 id="title">CORAONE</h1>
 </header>
-<main id="app"><div class="center muted">Se încarcă...</div></main>
+<main id="app"><div class="center muted">Loading...</div></main>
 <nav>
   <a href="#/live" id="nav-live"><span>◉</span>LIVE</a>
-  <a href="#/sportivi" id="nav-sportivi"><span>☰</span>SPORTIVI</a>
+  <a href="#/athletes" id="nav-athletes"><span>☰</span>ATHLETES</a>
 </nav>
 
 <script>
-// ---------------------------------------------------------------- acces
+// Note: the JSON keys from the station (e.g. "nume", "flotari", "inainte") are kept in Romanian,
+// so that the athlete data saved by earlier versions keeps working.
+
+// ---------------------------------------------------------------- access
 const params = new URLSearchParams(location.search);
 if (params.get("k")) {
   localStorage.setItem("rs_key", params.get("k"));
-  history.replaceState(null, "", location.pathname + location.hash);   // scoatem codul din adresa
+  history.replaceState(null, "", location.pathname + location.hash);   // remove the code from the address
 }
 const KEY = localStorage.getItem("rs_key") || "";
 const app = document.getElementById("app");
@@ -98,18 +101,18 @@ let timer = null;
 
 async function api(path) {
   const r = await fetch(path, { headers: { "X-Key": KEY } });
-  if (r.status === 401) throw new Error("cod");
+  if (r.status === 401) throw new Error("code");
   if (!r.ok) throw new Error("server");
   return r.json();
 }
 
-// ---------------------------------------------------------------- utilitare
+// ---------------------------------------------------------------- utilities
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const f = (v, unit = "", d = 0) => v == null ? "—" : `${Number(v).toFixed(d)}${unit}`;
 const color = v => v == null ? "var(--line)" : v >= 75 ? "var(--accent)" : v >= 50 ? "var(--warn)" : "var(--bad)";
 const day = iso => iso ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}` : "";
 const when = iso => iso ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)} ${iso.slice(11, 16)}` : "—";
-function md(text) {           // markdown minimal: **bold**, *italic*, liste cu "- "
+function md(text) {           // minimal markdown: **bold**, *italic*, lists with "- "
   const lines = esc(text || "").split("\n");
   let html = "", inList = false;
   for (const raw of lines) {
@@ -121,19 +124,19 @@ function md(text) {           // markdown minimal: **bold**, *italic*, liste cu 
   return html + (inList ? "</ul>" : "");
 }
 function noAccess() {
-  app.innerHTML = `<div class="center"><div class="huge">🔒</div><h2>Cod de acces lipsă</h2>
-    <p class="muted">Scanează codul QR de pe ecranul de start al stației Readiness. Codul se schimbă la fiecare pornire a programului.</p></div>`;
+  app.innerHTML = `<div class="center"><div class="huge">🔒</div><h2>Missing access code</h2>
+    <p class="muted">Scan the QR code on the CoraOne station's start screen. The code changes every time the program starts.</p></div>`;
 }
 function offline() {
-  app.innerHTML = `<div class="center"><div class="huge" style="color:var(--bad)">⚠</div><h2>Stația nu răspunde</h2>
-    <p class="muted">Verifică dacă programul rulează pe laptop și dacă telefonul e în aceeași rețea WiFi.</p></div>`;
+  app.innerHTML = `<div class="center"><div class="huge" style="color:var(--bad)">⚠</div><h2>The station is not responding</h2>
+    <p class="muted">Check that the program is running on the laptop and that the phone is on the same WiFi network.</p></div>`;
 }
 function setHeader(title, back) {
   document.getElementById("title").textContent = title;
   document.getElementById("back").style.display = back ? "inline" : "none";
 }
 
-// ---------------------------------------------------------------- grafice SVG
+// ---------------------------------------------------------------- SVG charts
 function spark(values, col = "var(--accent)", h = 60) {
   const v = (values || []).filter(x => x != null);
   if (v.length < 2) return "";
@@ -144,7 +147,7 @@ function spark(values, col = "var(--accent)", h = 60) {
 }
 function historyChart(sessions, key, unit, d) {
   const pts = sessions.map(s => ({ x: s.data, y: s[key] })).filter(p => p.y != null);
-  if (pts.length < 2) return `<p class="muted small">Graficul apare de la a doua evaluare cu această valoare.</p>`;
+  if (pts.length < 2) return `<p class="muted small">The chart appears from the second assessment with this value.</p>`;
   const W = 340, H = 180, L = 34, R = 12, T = 18, B = 26;
   const ys = pts.map(p => p.y), lo = Math.min(...ys), hi = Math.max(...ys), pad = ((hi - lo) || Math.abs(hi) || 1) * 0.15;
   const y0 = lo - pad, y1 = hi + pad;
@@ -159,46 +162,46 @@ function historyChart(sessions, key, unit, d) {
     <text x="4" y="${T + 4}" font-size="10" fill="var(--muted)">${f(y1, "", d)}</text>
     <text x="4" y="${H - B}" font-size="10" fill="var(--muted)">${f(y0, "", d)}</text>
     <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${dots}</svg>
-    <p class="muted small" style="margin:4px 0 0">Unitate: ${esc(unit.trim() || "—")}</p>`;
+    <p class="muted small" style="margin:4px 0 0">Unit: ${esc(unit.trim() || "—")}</p>`;
 }
 
-// ---------------------------------------------------------------- ecranul LIVE
+// ---------------------------------------------------------------- the LIVE screen
 async function viewLive() {
   setHeader("LIVE", false);
   const draw = async () => {
     let s;
-    try { s = await api("/api/live"); } catch (e) { return e.message === "cod" ? noAccess() : offline(); }
+    try { s = await api("/api/live"); } catch (e) { return e.message === "code" ? noAccess() : offline(); }
     if (s.pagina === "start" || !s.pagina) {
-      app.innerHTML = `<div class="center"><div class="huge">◉</div><h2>Stația așteaptă un sportiv</h2>
-        <p class="muted">Când cineva își apropie cardul de cititor, testul apare aici în timp real.</p>
-        <p><a href="#/sportivi" style="color:var(--accent)">Vezi sportivii și rezultatele →</a></p></div>`;
+      app.innerHTML = `<div class="center"><div class="huge">◉</div><h2>The station is waiting for an athlete</h2>
+        <p class="muted">When someone holds their card to the reader, the test appears here in real time.</p>
+        <p><a href="#/athletes" style="color:var(--accent)">See the athletes and their results →</a></p></div>`;
       return;
     }
     if (s.pagina === "profil") {
-      app.innerHTML = `<div class="card"><div class="label">Pe stație acum</div><div class="big">${esc(s.sportiv || "Sportiv nou")}</div>
-        <p class="muted">Completează profilul pe laptop. Testul începe imediat după.</p></div>`;
+      app.innerHTML = `<div class="card"><div class="label">On the station now</div><div class="big">${esc(s.sportiv || "New athlete")}</div>
+        <p class="muted">Fill in the profile on the laptop. The test starts right after.</p></div>`;
       return;
     }
     if (s.pagina === "rezultate") {
-      app.innerHTML = `<div class="card"><div class="label">Test terminat</div><div class="big">${esc(s.sportiv)}</div>
-        <p class="muted">Rezultatele sunt gata.</p>
-        <a href="#/sportiv/${encodeURIComponent(s.uid)}/rezultate" style="color:var(--accent);font-weight:700">Vezi rezultatele →</a></div>`;
+      app.innerHTML = `<div class="card"><div class="label">Test finished</div><div class="big">${esc(s.sportiv)}</div>
+        <p class="muted">The results are ready.</p>
+        <a href="#/athlete/${encodeURIComponent(s.uid)}/results" style="color:var(--accent);font-weight:700">See the results →</a></div>`;
       return;
     }
     const prog = Math.round((s.progres || 0) * 100);
     app.innerHTML = `
-      <div class="card"><div class="label">${s.ruleaza ? '<span class="live-dot"></span>În desfășurare' : "Urmează"} · pasul ${s.pas_nr} din ${s.total}</div>
+      <div class="card"><div class="label">${s.ruleaza ? '<span class="live-dot"></span>In progress' : "Up next"} · step ${s.pas_nr} of ${s.total}</div>
         <div class="big" style="font-size:22px">${esc(s.pas)}</div>
         <p class="muted small">${esc(s.instructiune)}</p>
         <div class="bar"><div style="width:${prog}%"></div></div>
-        <p class="muted small" style="margin:8px 0 0">${esc(s.sportiv)}${s.ramas != null ? ` · ${Math.ceil(s.ramas)} s rămase` : ""}</p></div>
+        <p class="muted small" style="margin:8px 0 0">${esc(s.sportiv)}${s.ramas != null ? ` · ${Math.ceil(s.ramas)} s left` : ""}</p></div>
       <div class="grid">
-        <div class="card"><div class="label">Puls</div><div class="big" style="color:var(--pulse)">${f(s.bpm)} <span class="small muted">BPM</span></div>
+        <div class="card"><div class="label">Heart rate</div><div class="big" style="color:var(--pulse)">${f(s.bpm)} <span class="small muted">BPM</span></div>
           ${spark(s.unda, "var(--pulse)", 50)}</div>
-        <div class="card"><div class="label">Mușchi (AD8232)</div><div class="big">${f(s.muschi)}<span class="small muted">%</span></div>
+        <div class="card"><div class="label">Muscle (AD8232)</div><div class="big">${f(s.muschi)}<span class="small muted">%</span></div>
           <div class="bar" style="margin-top:14px"><div style="width:${s.muschi || 0}%"></div></div></div>
       </div>
-      ${s.repetari != null ? `<div class="card" style="margin-top:12px"><div class="label">Flotări</div>
+      ${s.repetari != null ? `<div class="card" style="margin-top:12px"><div class="label">Push-ups</div>
         <div class="huge">${s.repetari} / ${s.tinta}</div>
         <p class="warn" style="white-space:pre-line;margin:8px 0 0">${esc(s.feedback || "")}</p></div>` : ""}`;
   };
@@ -206,44 +209,44 @@ async function viewLive() {
   timer = setInterval(draw, 1000);
 }
 
-// ---------------------------------------------------------------- lista sportivilor
+// ---------------------------------------------------------------- the list of athletes
 async function viewList() {
-  setHeader("SPORTIVI", false);
+  setHeader("ATHLETES", false);
   let list;
-  try { list = await api("/api/sportivi"); } catch (e) { return e.message === "cod" ? noAccess() : offline(); }
+  try { list = await api("/api/sportivi"); } catch (e) { return e.message === "code" ? noAccess() : offline(); }
   if (!list.length) {
-    app.innerHTML = `<div class="center"><h2>Niciun sportiv încă</h2><p class="muted">Sportivii apar aici după prima evaluare pe stație.</p></div>`;
+    app.innerHTML = `<div class="center"><h2>No athletes yet</h2><p class="muted">Athletes appear here after their first assessment on the station.</p></div>`;
     return;
   }
   app.innerHTML = list.map(a => {
     const e = a.evolutie;
-    const evo = e ? `<span class="good">▲${e.progres}</span> <span class="bad">▼${e.regres}</span> <span class="muted">●${e.stabil}</span>` : `<span class="muted">prima evaluare</span>`;
-    return `<a href="#/sportiv/${encodeURIComponent(a.uid)}/rezultate" style="color:inherit;text-decoration:none">
+    const evo = e ? `<span class="good">▲${e.progres}</span> <span class="bad">▼${e.regres}</span> <span class="muted">●${e.stabil}</span>` : `<span class="muted">first assessment</span>`;
+    return `<a href="#/athlete/${encodeURIComponent(a.uid)}/results" style="color:inherit;text-decoration:none">
       <div class="card athlete"><div><h3>${esc(a.nume)}</h3>
-        <div class="muted small">${esc(a.sport || "")} · ${a.evaluari} evaluări · ${when(a.ultima_data)}</div>
+        <div class="muted small">${esc(a.sport || "")} · ${a.evaluari} assessments · ${when(a.ultima_data)}</div>
         <div class="small" style="margin-top:4px">${evo}</div></div>
         <div style="text-align:right"><div class="big" style="color:${color(a.potrivire)}">${f(a.potrivire)}</div>
-        <div class="muted small">potrivire</div></div></div></a>`;
+        <div class="muted small">fit</div></div></div></a>`;
   }).join("");
 }
 
-// ---------------------------------------------------------------- profilul unui sportiv
-const TABS = [["rezultate", "Rezultate"], ["evolutie", "Evoluție"], ["nutritie", "Nutriție"], ["tempo", "Tempo"], ["sport", "Sport"]];
-const HISTORY = [["potrivire", "Potrivire cu sportul", "/100", 0], ["puls_repaus", "Puls în repaus", " BPM", 0],
-  ["hrv", "HRV înainte de efort", " ms", 0], ["scadere_puls", "Recuperarea pulsului", " BPM", 0],
-  ["flotari", "Flotări complete", "", 0], ["tempo_scor", "Scor tempo", "/100", 0],
-  ["body_fat", "Body fat estimat", "%", 1], ["talie_cm", "Talie", " cm", 0], ["greutate", "Greutate", " kg", 1]];
+// ---------------------------------------------------------------- an athlete's profile
+const TABS = [["results", "Results"], ["progress", "Progress"], ["nutrition", "Nutrition"], ["tempo", "Tempo"], ["sport", "Sport"]];
+const HISTORY = [["potrivire", "Fit with the sport", "/100", 0], ["puls_repaus", "Resting heart rate", " BPM", 0],
+  ["hrv", "HRV before exercise", " ms", 0], ["scadere_puls", "Heart rate recovery", " BPM", 0],
+  ["flotari", "Full push-ups", "", 0], ["tempo_scor", "Tempo score", "/100", 0],
+  ["body_fat", "Estimated body fat", "%", 1], ["talie_cm", "Waist", " cm", 0], ["greutate", "Weight", " kg", 1]];
 
 async function viewAthlete(uid, tab) {
   let p;
-  try { p = await api("/api/sportiv/" + encodeURIComponent(uid)); } catch (e) { return e.message === "cod" ? noAccess() : offline(); }
+  try { p = await api("/api/sportiv/" + encodeURIComponent(uid)); } catch (e) { return e.message === "code" ? noAccess() : offline(); }
   setHeader(p.nume.toUpperCase(), true);
   const r = p.ultimul_rezultat;
-  const pdf = r ? `<a class="dl" href="/api/raport/${encodeURIComponent(uid)}?k=${encodeURIComponent(KEY)}" download>⬇ Descarcă raportul PDF</a>` : "";
-  const head = `<div class="muted small" style="margin-bottom:4px">${esc(p.sport || "")} · ${(p.sesiuni || []).length} evaluări · ultima ${when(r && r.data)}</div>${pdf}
-    <div class="tabs">${TABS.map(([k, n]) => `<button class="${k === tab ? "on" : ""}" onclick="location.hash='#/sportiv/${encodeURIComponent(uid)}/${k}'">${n}</button>`).join("")}</div>`;
-  if (!r) { app.innerHTML = head + `<div class="card muted">Rezultatul complet apare după următoarea evaluare pe stație.</div>`; return; }
-  const body = { rezultate: tabResults, evolutie: tabEvolution, nutritie: tabNutrition, tempo: tabTempo, sport: tabSport }[tab] || tabResults;
+  const pdf = r ? `<a class="dl" href="/api/raport/${encodeURIComponent(uid)}?k=${encodeURIComponent(KEY)}" download>⬇ Download the PDF report</a>` : "";
+  const head = `<div class="muted small" style="margin-bottom:4px">${esc(p.sport || "")} · ${(p.sesiuni || []).length} assessments · latest ${when(r && r.data)}</div>${pdf}
+    <div class="tabs">${TABS.map(([k, n]) => `<button class="${k === tab ? "on" : ""}" onclick="location.hash='#/athlete/${encodeURIComponent(uid)}/${k}'">${n}</button>`).join("")}</div>`;
+  if (!r) { app.innerHTML = head + `<div class="card muted">The full result appears after the next assessment on the station.</div>`; return; }
+  const body = { results: tabResults, progress: tabProgress, nutrition: tabNutrition, tempo: tabTempo, sport: tabSport }[tab] || tabResults;
   app.innerHTML = head + body(r, p);
   const sel = document.getElementById("hist");
   if (sel) sel.onchange = () => drawHistory(p, sel.value);
@@ -252,37 +255,37 @@ async function viewAthlete(uid, tab) {
 
 function tabResults(r) {
   const a = r.inainte || {}, t = r.in_timpul || {}, d = r.dupa || {}, bf = r.body_fat || {}, sc = r.scanare || {};
-  return `<div class="label" style="margin:4px 0 8px">Înainte de antrenament</div>
+  return `<div class="label" style="margin:4px 0 8px">Before training</div>
     <div class="grid">
-      <div class="card"><div class="label">Puls repaus</div><div class="big">${f(a.puls)}</div><div class="muted small">BPM</div></div>
-      <div class="card"><div class="label">HRV</div><div class="big">${f(a.hrv)}</div><div class="muted small">ms · R-R mediu ${f(a.rr_mediu, " ms")}</div></div>
+      <div class="card"><div class="label">Resting HR</div><div class="big">${f(a.puls)}</div><div class="muted small">BPM</div></div>
+      <div class="card"><div class="label">HRV</div><div class="big">${f(a.hrv)}</div><div class="muted small">ms · mean R-R ${f(a.rr_mediu, " ms")}</div></div>
     </div>
-    <div class="card" style="margin-top:10px"><div class="label">Intervale R-R</div>${spark(a.rr)}</div>
-    <div class="label" style="margin:14px 0 8px">În timpul antrenamentului</div>
+    <div class="card" style="margin-top:10px"><div class="label">R-R intervals</div>${spark(a.rr)}</div>
+    <div class="label" style="margin:14px 0 8px">During training</div>
     <div class="grid">
-      <div class="card"><div class="label">Flotări</div><div class="big">${t.flotari} / 5</div>
-        <div class="muted small">cot ${f(t.cot, "°")} · corp ${f(t.corp, "°")}${t.incomplete ? ` · ${t.incomplete} incomplete` : ""}</div></div>
-      <div class="card"><div class="label">Mușchi</div><div class="big">${f(t.muschi_activare, "×", 1)}</div>
-        <div class="muted small">oboseală ${f(t.muschi_oboseala, "", 2)}</div></div>
+      <div class="card"><div class="label">Push-ups</div><div class="big">${t.flotari} / 5</div>
+        <div class="muted small">elbow ${f(t.cot, "°")} · body ${f(t.corp, "°")}${t.incomplete ? ` · ${t.incomplete} incomplete` : ""}</div></div>
+      <div class="card"><div class="label">Muscle</div><div class="big">${f(t.muschi_activare, "×", 1)}</div>
+        <div class="muted small">fatigue ${f(t.muschi_oboseala, "", 2)}</div></div>
     </div>
     <div class="card" style="margin-top:10px"><div class="label">Tempo</div><div class="big" style="font-size:24px">${esc((r.tempo || {}).notatie || "—")}</div>
-      <div class="muted small">coborâre – jos – urcare – sus (s) · scor ${f((r.tempo || {}).scor)}/100</div></div>
-    <div class="label" style="margin:14px 0 8px">După antrenament</div>
-    <div class="card"><div class="label">Recuperare</div><div class="big">${d.scadere_puls != null ? "−" + f(d.scadere_puls) : "—"} <span class="small muted">BPM</span></div>
-      <div class="muted small">imediat ${f(d.puls_imediat, " BPM")} → la final ${f(d.puls_final, " BPM")} · HRV după ${f(d.hrv, " ms")}</div></div>
-    <div class="label" style="margin:14px 0 8px">Corp</div>
+      <div class="muted small">down – bottom – up – top (s) · score ${f((r.tempo || {}).scor)}/100</div></div>
+    <div class="label" style="margin:14px 0 8px">After training</div>
+    <div class="card"><div class="label">Recovery</div><div class="big">${d.scadere_puls != null ? "−" + f(d.scadere_puls) : "—"} <span class="small muted">BPM</span></div>
+      <div class="muted small">right after ${f(d.puls_imediat, " BPM")} → at the end ${f(d.puls_final, " BPM")} · HRV after ${f(d.hrv, " ms")}</div></div>
+    <div class="label" style="margin:14px 0 8px">Body</div>
     <div class="grid">
-      <div class="card"><div class="label">Body fat (estimat)</div><div class="big">${f(bf.procent, "%", 1)}</div>
+      <div class="card"><div class="label">Body fat (estimated)</div><div class="big">${f(bf.procent, "%", 1)}</div>
         <div class="muted small">${bf.interval ? `${f(bf.interval[0])}–${f(bf.interval[1])}% · ` : ""}${esc(bf.categorie || "")}</div></div>
-      <div class="card"><div class="label">Circumferințe</div>
-        <div class="small" style="margin-top:6px;line-height:1.6">talie ${f(sc.talie_circ_cm, " cm")}<br>șolduri ${f(sc.solduri_circ_cm, " cm")}<br>piept ${f(sc.piept_circ_cm, " cm")}<br>gât ${f(sc.gat_circ_cm, " cm")}</div></div>
+      <div class="card"><div class="label">Circumferences</div>
+        <div class="small" style="margin-top:6px;line-height:1.6">waist ${f(sc.talie_circ_cm, " cm")}<br>hips ${f(sc.solduri_circ_cm, " cm")}<br>chest ${f(sc.piept_circ_cm, " cm")}<br>neck ${f(sc.gat_circ_cm, " cm")}</div></div>
     </div>
-    <p class="muted small" style="margin-top:12px">Body fat-ul și circumferințele sunt estimări din scanare, nu măsurători medicale.</p>`;
+    <p class="muted small" style="margin-top:12px">Body fat and circumferences are estimates from the scan, not medical measurements.</p>`;
 }
 
-function tabEvolution(r, p) {
+function tabProgress(r, p) {
   const e = r.evolutie_rezumat;
-  const V = { progres: ["good", "▲ progres"], regres: ["bad", "▼ regres"], stabil: ["muted", "● stabil"], schimbare: ["muted", "◆ schimbare"] };
+  const V = { progres: ["good", "▲ improved"], regres: ["bad", "▼ declined"], stabil: ["muted", "● stable"], schimbare: ["muted", "◆ changed"] };
   const rows = (r.evolutie || []).map(x => {
     const [cls, word] = V[x.verdict] || ["muted", x.verdict];
     const dd = Math.abs(x.diferenta) < 10 ? 1 : 0, rd = Number(Number(x.diferenta).toFixed(dd));
@@ -290,14 +293,14 @@ function tabEvolution(r, p) {
     return `<tr><td>${esc(x.eticheta)}</td><td class="num">${f(x.anterior, "", 1)}</td><td class="num"><b>${f(x.acum, "", 1)}</b></td>
       <td class="num ${cls}">${dv}</td><td class="${cls}"><b>${word}</b></td></tr>`;
   }).join("");
-  return `<div class="card"><div class="label">Grafic în timp</div>
+  return `<div class="card"><div class="label">Chart over time</div>
       <select id="hist" style="margin-top:8px">${HISTORY.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select>
       <div id="chart"></div></div>
-    ${e ? `<div class="card"><div class="label">Față de evaluarea din ${when(e.data)}</div>
-      <div class="big" style="font-size:20px"><span class="good">${e.progres} progrese</span> · <span class="bad">${e.regres} regrese</span> · <span class="muted">${e.stabil} stabile</span></div>
-      <table style="margin-top:8px"><tr><th>Valoare</th><th class="num">Înainte</th><th class="num">Acum</th><th class="num">Dif.</th><th></th></tr>${rows}</table>
-      <p class="muted small">Diferențele mici sunt considerate „stabil”, pentru că măsurătorile au o marjă de eroare.</p></div>`
-      : `<div class="card muted">Prima evaluare: la următoarea vei vedea aici progresul sau regresul.</div>`}`;
+    ${e ? `<div class="card"><div class="label">Compared with the assessment on ${when(e.data)}</div>
+      <div class="big" style="font-size:20px"><span class="good">${e.progres} improved</span> · <span class="bad">${e.regres} declined</span> · <span class="muted">${e.stabil} stable</span></div>
+      <table style="margin-top:8px"><tr><th>Value</th><th class="num">Before</th><th class="num">Now</th><th class="num">Diff.</th><th></th></tr>${rows}</table>
+      <p class="muted small">Small differences count as “stable”, because the measurements have a margin of error.</p></div>`
+      : `<div class="card muted">First assessment: at the next one you will see here whether each value improved or declined.</div>`}`;
 }
 function drawHistory(p, key) {
   const [, , unit, d] = HISTORY.find(h => h[0] === key);
@@ -306,35 +309,35 @@ function drawHistory(p, key) {
 
 function tabNutrition(r) {
   const n = r.nutritie || {};
-  if (!n.ok) return `<div class="card muted">${esc(n.motiv || "Necesarul caloric nu a putut fi calculat.")}</div>`;
-  const goal = { deficit: "deficit caloric", surplus: "surplus caloric", mentinere: "menținere" }[n.obiectiv];
-  return `<div class="card"><div class="label">Recomandare: ${goal}</div><div class="huge">${n.kcal}</div><div class="muted">kcal pe zi
-      ${n.diferenta ? ` (${n.diferenta > 0 ? "+" : "−"}${Math.abs(n.diferenta)} față de menținere)` : ""}</div></div>
+  if (!n.ok) return `<div class="card muted">${esc(n.motiv || "The calorie needs could not be calculated.")}</div>`;
+  const goal = { deficit: "calorie deficit", surplus: "calorie surplus", mentinere: "maintenance" }[n.obiectiv];
+  return `<div class="card"><div class="label">Recommendation: ${goal}</div><div class="huge">${n.kcal}</div><div class="muted">kcal per day
+      ${n.diferenta ? ` (${n.diferenta > 0 ? "+" : "−"}${Math.abs(n.diferenta)} compared with maintenance)` : ""}</div></div>
     <div class="card">${(n.motive || []).map(m => `<p style="line-height:1.5;margin:0 0 8px">${esc(m)}</p>`).join("")}
-      <table><tr><td>Metabolism bazal</td><td class="num">${n.bmr} kcal</td></tr>
-      <tr><td>Menținere (${esc(n.activitate)})</td><td class="num">${n.tdee} kcal</td></tr>
-      <tr><td><b>Ținta recomandată</b></td><td class="num"><b>${n.kcal} kcal</b></td></tr></table></div>
-    <div class="card"><div class="label">Proteine, orientativ</div><div class="big" style="font-size:22px">${n.proteine_g[0]}–${n.proteine_g[1]} g</div>
-      <div class="muted small">pe zi (1.4–2.0 g pe kg corp)</div></div>
-    <p class="muted small">Estimări pentru prototip. Pentru un plan de alimentație, discută cu un nutriționist.</p>`;
+      <table><tr><td>Basal metabolic rate</td><td class="num">${n.bmr} kcal</td></tr>
+      <tr><td>Maintenance (${esc(n.activitate)})</td><td class="num">${n.tdee} kcal</td></tr>
+      <tr><td><b>Recommended target</b></td><td class="num"><b>${n.kcal} kcal</b></td></tr></table></div>
+    <div class="card"><div class="label">Protein, indicative</div><div class="big" style="font-size:22px">${n.proteine_g[0]}–${n.proteine_g[1]} g</div>
+      <div class="muted small">per day (1.4–2.0 g per kg of body weight)</div></div>
+    <p class="muted small">Prototype estimates. For a meal plan, talk to a nutritionist.</p>`;
 }
 
 function tabTempo(r) {
   const t = r.tempo || {};
-  if (!t.notatie) return `<div class="card muted">Nu s-au analizat repetări la această evaluare.</div>`;
+  if (!t.notatie) return `<div class="card muted">No repetitions were analysed in this assessment.</div>`;
   const C = { coborare: "#5b8def", jos: "#f5a524", urcare: "#3dd9b3", sus: "#8a97ab" };
   const maxD = Math.max(...t.repetari.map(x => (x.durata || 0) + (x.sus || 0)), 1);
   const reps = t.repetari.map((x, i) => `<div class="row small"><span style="width:22px" class="muted">${i + 1}</span>
       <div class="phase" style="flex:1">${["coborare", "jos", "urcare", "sus"].map(k => `<div style="width:${((x[k] || 0) / maxD) * 100}%;background:${C[k]}"></div>`).join("")}</div>
       <span style="width:44px;text-align:right">${f(x.durata, " s", 1)}</span></div>`).join("");
-  return `<div class="card"><div class="label">Tempo mediu (secunde)</div><div class="big" style="font-size:26px;color:var(--accent)">${esc(t.notatie)}</div>
-      <div class="muted small">coborâre – jos – urcare – sus · țintă pentru control: 2 – 0 – 1 – 0</div>
-      <div class="row" style="margin-top:12px"><span class="small">Scor</span><div class="bar"><div style="width:${t.scor || 0}%;background:${color(t.scor)}"></div></div><b>${f(t.scor)}</b></div>
-      <p class="muted small" style="margin-bottom:0">variația ritmului ${f((t.cv || 0) * 100, "%")} · ultimele repetări ×${f(t.incetinire, "", 2)} față de primele</p></div>
-    <div class="card"><div class="label">Fiecare flotare</div>
-      <div class="legend" style="margin:8px 0">${Object.entries({ coborare: "coborâre", jos: "jos", urcare: "urcare", sus: "sus" }).map(([k, n]) => `<span><i style="background:${C[k]}"></i>${n}</span>`).join("")}</div>
+  return `<div class="card"><div class="label">Average tempo (seconds)</div><div class="big" style="font-size:26px;color:var(--accent)">${esc(t.notatie)}</div>
+      <div class="muted small">down – bottom – up – top · target for control: 2 – 0 – 1 – 0</div>
+      <div class="row" style="margin-top:12px"><span class="small">Score</span><div class="bar"><div style="width:${t.scor || 0}%;background:${color(t.scor)}"></div></div><b>${f(t.scor)}</b></div>
+      <p class="muted small" style="margin-bottom:0">rhythm variation ${f((t.cv || 0) * 100, "%")} · last repetitions ×${f(t.incetinire, "", 2)} compared with the first</p></div>
+    <div class="card"><div class="label">Each push-up</div>
+      <div class="legend" style="margin:8px 0">${Object.entries({ coborare: "down", jos: "bottom", urcare: "up", sus: "top" }).map(([k, n]) => `<span><i style="background:${C[k]}"></i>${n}</span>`).join("")}</div>
       ${reps}</div>
-    <div class="card"><div class="label">Cum îmbunătățești tempoul</div>${(t.sugestii || []).map(s => `<div class="tip md">${md(s)}</div>`).join("")}</div>`;
+    <div class="card"><div class="label">How to improve your tempo</div>${(t.sugestii || []).map(s => `<div class="tip md">${md(s)}</div>`).join("")}</div>`;
 }
 
 function tabSport(r) {
@@ -342,21 +345,21 @@ function tabSport(r) {
       <span style="flex:0 0 46%">${esc(n)}</span><div class="bar"><div style="width:${v}%;background:${color(v)}"></div></div><b style="width:28px;text-align:right">${f(v)}</b></div>`).join("");
   const tips = (r.de_imbunatatit || []).map(x => `<div class="tip"><b>${esc(x.zona)}</b> <span class="muted">(${f(x.scor)}/100)</span><br>${esc(x.sfat)}</div>`).join("");
   return `<div class="card"><div class="label">${esc(r.sport)}</div><div class="row"><div class="huge" style="color:${color(r.potrivire)}">${f(r.potrivire)}</div>
-      <div class="muted small">potrivire cu cerințele sportului (din 100)</div></div>${areas}</div>
-    ${tips ? `<div class="card"><div class="label">Unde să te îmbunătățești</div>${tips}</div>` : ""}
-    ${r.explicatie_ai ? `<div class="card md"><div class="label" style="margin-bottom:8px">Antrenorul AI</div>${md(r.explicatie_ai)}</div>` : ""}`;
+      <div class="muted small">fit with the demands of the sport (out of 100)</div></div>${areas}</div>
+    ${tips ? `<div class="card"><div class="label">Where to improve</div>${tips}</div>` : ""}
+    ${r.explicatie_ai ? `<div class="card md"><div class="label" style="margin-bottom:8px">The AI coach</div>${md(r.explicatie_ai)}</div>` : ""}`;
 }
 
-// ---------------------------------------------------------------- navigare
+// ---------------------------------------------------------------- navigation
 function route() {
   clearInterval(timer);
   const parts = (location.hash || "#/live").slice(2).split("/");
   document.getElementById("nav-live").classList.toggle("on", parts[0] === "live");
-  document.getElementById("nav-sportivi").classList.toggle("on", parts[0] !== "live");
+  document.getElementById("nav-athletes").classList.toggle("on", parts[0] !== "live");
   if (!KEY) return noAccess();
   window.scrollTo(0, 0);
-  if (parts[0] === "sportivi") return viewList();
-  if (parts[0] === "sportiv") return viewAthlete(decodeURIComponent(parts[1]), parts[2] || "rezultate");
+  if (parts[0] === "athletes") return viewList();
+  if (parts[0] === "athlete") return viewAthlete(decodeURIComponent(parts[1]), parts[2] || "results");
   return viewLive();
 }
 window.addEventListener("hashchange", route);

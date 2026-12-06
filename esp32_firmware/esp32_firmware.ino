@@ -1,5 +1,5 @@
 //============================================================================
-//CREDENTIALS
+//CREDITS
 
 //MADE BY PESCARII AT POLIHACK V.20
 //SOFTWARE MADE BY FLOREA DAVID
@@ -10,98 +10,99 @@
 //=============================================================================
 
 // ============================================================================
-//  CORAONE by FIZAKTIV - firmware ESP32 DevKit V1  (versiunea 2, optimizata)
+//  CORAONE by FIZAKTIV - ESP32 DevKit V1 firmware  (version 2, optimised)
 //
-//  Senzori:
-//    - AD8232 pus pe muschi  -> contractia musculara (EMG), nivel 0..1023
-//    - senzor de puls PPG    -> BPM si intervale R-R (IBI), pe deget sau ureche
-//    - RC522 (RFID)          -> cardurile sportivilor, memorate permanent
+//  Sensors:
+//    - AD8232 placed on a muscle -> muscle contraction (EMG), level 0..1023
+//    - PPG pulse sensor          -> BPM and R-R intervals (IBI), on a finger or ear
+//    - RC522 (RFID)              -> the athletes' cards, stored permanently
 //
-//  Biblioteci (Arduino IDE -> Library Manager):
+//  Libraries (Arduino IDE -> Library Manager):
 //    - "MFRC522" (GithubCommunity / miguelbalboa)
-//    - Preferences si WiFi vin deja cu placa ESP32 (esp32 by Espressif)
+//    - Preferences and WiFi already come with the ESP32 board package (esp32 by Espressif)
 //
-//  Placa: Tools -> Board -> "ESP32 Dev Module", Serial Monitor la 115200.
+//  Board: Tools -> Board -> "ESP32 Dev Module", Serial Monitor at 115200.
 // ============================================================================
 //
-//  CONEXIUNI
-//  ---------
-//    Senzor puls   S / SIGNAL -> vp  |  +  -> 3V3   |  -  -> GND
+//  CONNECTIONS
+//  -----------
+//    Pulse sensor  S / SIGNAL -> VP    |  +  -> 3V3   |  -  -> GND
 //    AD8232        OUTPUT     -> D35   | LO+ -> D32   | LO- -> D33
-//                  3.3V       -> 3V3   | GND -> GND   | SDN nelegat
+//                  3.3V       -> 3V3   | GND -> GND   | SDN not connected
 //    RC522         SDA(SS)    -> D5    | SCK -> D18   | MOSI -> D23 | MISO -> D19
-//                  RST        -> D4    | 3.3V -> 3V3 (NICIODATA la 5V) | GND -> GND
+//                  RST        -> D4    | 3.3V -> 3V3 (NEVER 5V) | GND -> GND
 //
 // ============================================================================
-//  CUM FOLOSESTI OPTIM SENZORII (pentru cazul nostru)
+//  HOW TO GET THE BEST OUT OF THE SENSORS (for our use case)
 // ============================================================================
 //
-//  1) AD8232 PENTRU CONTRACTIE MUSCULARA
-//  -------------------------------------
-//  - AD8232 e facut pentru EKG: modulul obisnuit lasa sa treaca doar ~0.5-40 Hz,
-//    iar semnalul muschilor (EMG) e in principal intre ~20 si 500 Hz. Deci NU
-//    vedem semnalul EMG "brut", ci doar partea lui de jos. De aceea programul
-//    NU incearca sa analizeze forma semnalului, ci calculeaza ANVELOPA
-//    (cat de tare lucreaza muschiul): filtru trece-sus -> valoare absoluta ->
-//    netezire. Asta e metoda potrivita pentru acest modul.
-//  - Pentru EMG de calitate, varianta corecta pe viitor e un senzor dedicat
-//    (ex. MyoWare) sau modificarea filtrelor de pe modul (lipire SMD).
-//  - Electrozi: NOI, cu gel (Ag/AgCl), la fiecare sportiv. Pielea curatata cu
-//    servetel umed / alcool si uscata. Electrozi vechi = zgomot mare.
-//  - Asezare: ROSU si GALBEN pe "burta" muschiului (partea cea mai groasa),
-//    la 2-3 cm unul de altul, IN LUNGUL fibrelor. VERDE (referinta) pe os,
-//    departe de muschi (genunchi pentru coapsa, cot pentru brat).
-//    * genuflexiuni -> cvadriceps (fata coapsei)
-//    * flotari      -> triceps (spatele bratului) sau pectoral
-//    Un singur AD8232 = un singur muschi; alegeti muschiul exercitiului.
-//  - Firele: fixate cu banda pe piele, ca sa nu traga de electrozi la miscare.
-//    Miscarea firelor produce cele mai mari artefacte.
-//  - Zgomotul de 50 Hz de la priza: laptopul PE BATERIE (si pentru siguranta!),
-//    departe de prelungitoare si incarcatoare.
-//  - Calibrare: comanda 'C' in Serial Monitor -> 3 s relaxat, 3 s incordat la
-//    maxim. Fara calibrare, nivelul se adapteaza singur in timp.
+//  1) AD8232 FOR MUSCLE CONTRACTION
+//  --------------------------------
+//  - The AD8232 is made for ECG: the standard module only passes ~0.5-40 Hz,
+//    while the muscle signal (EMG) is mainly between ~20 and 500 Hz. So we do NOT
+//    see the "raw" EMG signal, only its lower part. That is why the program
+//    does NOT try to analyse the shape of the signal, but computes the
+//    ENVELOPE (how hard the muscle is working): high-pass filter -> absolute
+//    value -> smoothing. This is the right method for this module.
+//  - For quality EMG, the right choice in the future is a dedicated sensor
+//    (e.g. MyoWare) or changing the filters on the module (SMD soldering).
+//  - Electrodes: NEW, with gel (Ag/AgCl), for every athlete. Skin cleaned with
+//    a wet wipe / alcohol and dried. Old electrodes = lots of noise.
+//  - Placement: RED and YELLOW on the "belly" of the muscle (its thickest part),
+//    2-3 cm apart, ALONG the fibres. GREEN (reference) on a bone,
+//    away from the muscle (knee for the thigh, elbow for the arm).
+//    * push-ups -> triceps (back of the arm) or pectoral
+//    One AD8232 = one muscle; choose the muscle of the exercise.
+//  - Wires: taped to the skin, so they do not pull on the electrodes when moving.
+//    Moving wires cause the largest artefacts.
+//  - 50 Hz mains noise: laptop ON BATTERY (also for safety!),
+//    away from extension leads and chargers.
+//  - Calibration: command 'C' in the Serial Monitor -> 3 s relaxed, 3 s tensed to
+//    the maximum. Without calibration, the level adapts by itself over time.
 //
-//  2) SENZORUL DE PULS (PPG) PENTRU BPM SI R-R
-//  -------------------------------------------
-//  - PRESIUNEA e cel mai important lucru: apasat prea tare = sangele e impins
-//    din deget si semnalul dispare; prea usor = zgomot de la miscare si lumina.
-//    Folositi banda velcro sau clipsul de ureche, NU tinut cu mana.
-//  - LOBUL URECHII e mai stabil decat degetul cand sportivul se misca.
-//  - Feriti senzorul de lumina puternica (soare, lampa): acoperiti-l.
-//  - Mainile reci dau semnal slab: incalziti mainile inainte.
-//  - Folie transparenta (stickerul din kit) pe fata senzorului: il protejeaza
-//    de transpiratie.
-//  - Intervalele R-R (IBI) se masoara CORECT DOAR IN REPAUS, nemiscat. In timpul
-//    flotarilor/genuflexiunilor semnalul optic e stricat de miscare: masurati
-//    pulsul inainte si imediat dupa exercitiu, nu in timpul lui.
-//  - Alimentat la 3.3V, ca semnalul sa ramana in domeniul ADC-ului ESP32.
+//  2) THE PULSE SENSOR (PPG) FOR BPM AND R-R
+//  -----------------------------------------
+//  - PRESSURE is the most important thing: pressed too hard = the blood is pushed
+//    out of the finger and the signal disappears; too lightly = noise from movement and light.
+//    Use the velcro strap or the ear clip, do NOT hold it by hand.
+//  - The EARLOBE is more stable than the finger when the athlete moves.
+//  - Keep the sensor away from strong light (sun, lamp): cover it.
+//  - Cold hands give a weak signal: warm your hands first.
+//  - Transparent film (the sticker in the kit) on the sensor face: it protects it
+//    from sweat.
+//  - The R-R intervals (IBI) are measured CORRECTLY ONLY AT REST, keeping still. During
+//    push-ups the optical signal is ruined by movement: measure the pulse
+//    before and right after the exercise, not during it.
+//  - Powered at 3.3V, so the signal stays within the ESP32 ADC range.
 //
-//  3) ESP32 (ADC) - OPTIMIZARI DEJA FACUTE IN COD
-//  ----------------------------------------------
-//  - Doar pini ADC1 (D32-D39): ADC2 nu merge cu WiFi pornit.
-//  - WiFi si Bluetooth OPRITE: radioul adauga zgomot in citirile analogice.
-//  - Esantionare precisa la 500 Hz cu medie din 4 citiri (oversampling) ->
-//    zgomot mai mic. Spre PC se trimit 250 de valori/s (media a 2 esantioane).
-//  - RFID-ul ruleaza pe celalalt nucleu al ESP32 (nucleul 0), ca citirea
-//    cardului sa nu strice ritmul de esantionare al senzorilor (nucleul 1).
-//  - HARDWARE recomandat: un condensator de 100 nF (0.1 uF) intre D34 si GND
-//    si unul intre D35 si GND, cat mai aproape de placa (reduc zgomotul ADC).
+//  3) ESP32 (ADC) - OPTIMISATIONS ALREADY IN THE CODE
+//  --------------------------------------------------
+//  - ADC1 pins only (D32-D39): ADC2 does not work with WiFi on.
+//  - WiFi and Bluetooth OFF: the radio adds noise to the analog readings.
+//  - Precise sampling at 500 Hz with an average of 4 readings (oversampling) ->
+//    less noise. 250 values/s are sent to the PC (the average of 2 samples).
+//  - The RFID runs on the ESP32's other core (core 0), so that reading the
+//    card does not disturb the sensor sampling rhythm (core 1).
+//  - Pin D34 turned out to be faulty on the test board, so the pulse sensor
+//    was moved to VP (GPIO36).
+//  - Recommended HARDWARE: a 100 nF (0.1 uF) capacitor between VP (GPIO36) and GND
+//    and one between D35 and GND, as close to the board as possible (they reduce ADC noise).
 //
 // ============================================================================
-//  PROTOCOL PE SERIAL (cand MOD_PLOTTER = false) - compatibil cu aplicatia Python
-//  Cand MOD_PLOTTER = true se trimite doar:  Puls:<unda>,Contractie:<0..1023>,BPM:<bpm>
+//  SERIAL PROTOCOL (when PLOTTER_MODE = false) - compatible with the Python app
+//  When PLOTTER_MODE = true only this is sent:  Pulse:<wave>,Contraction:<0..1023>,BPM:<bpm>
 // ============================================================================
-//    E,<puls>,<emg>      250/s  semnal brut (emg = -1 cand electrodul e desprins)
-//    M,<0..1023>         50/s   nivelul contractiei musculare
-//    B,<bpm>,<ibi_ms>    la fiecare bataie de inima detectata (IBI = interval R-R)
-//    R,<uid>             card RFID inregistrat (cod hex, ex: R,A1B2C3D4)
-//    I,<mesaj>           informatii (card nou, memorie plina, calibrare etc.)
+//    E,<pulse>,<emg>     250/s  raw signal (emg = -1 when the electrode is detached)
+//    M,<0..1023>         50/s   the muscle contraction level
+//    B,<bpm>,<ibi_ms>    on every detected heartbeat (IBI = R-R interval)
+//    R,<uid>             RFID card registered (hex code, e.g. R,A1B2C3D4)
+//    I,<message>         information (new card, memory full, calibration etc.)
 //
-//  COMENZI (scrise in Serial Monitor, apoi Enter):
-//    C  = calibreaza EMG (3 s relaxat, 3 s incordat)
-//    L  = listeaza cardurile memorate
-//    X  = sterge toate cardurile memorate
-//    Q  = mod "liniste": opreste liniile E (bun pentru citit in Serial Monitor)
+//  COMMANDS (typed in the Serial Monitor, then Enter):
+//    C  = calibrate the EMG (3 s relaxed, 3 s tensed)
+//    L  = list the stored cards
+//    X  = delete all stored cards
+//    Q  = "quiet" mode: stops the E lines (good for reading in the Serial Monitor)
 // ============================================================================
 
 #include <SPI.h>
@@ -111,14 +112,14 @@
 #include <stdarg.h>
 
 // ============================================================================
-//  MOD DE AFISARE  <-- schimbati aici
-//    true  = SERIAL PLOTTER (Tools -> Serial Plotter, 115200): grafice live cu
-//            Puls (unda), Contractie (0..1023) si BPM. Fara text.
-//    false = APLICATIA PYTHON: protocolul E / M / B / R / I de mai sus.
+//  DISPLAY MODE  <-- change it here
+//    true  = SERIAL PLOTTER (Tools -> Serial Plotter, 115200): live charts of
+//            Pulse (wave), Contraction (0..1023) and BPM. No text.
+//    false = THE PYTHON APP: the E / M / B / R / I protocol above.
 // ============================================================================
-#define MOD_PLOTTER false
+#define PLOTTER_MODE false
 
-// ---------------------------------------------------------------- pini
+// ---------------------------------------------------------------- pins
 const int PULSE_PIN = 36;
 const int EMG_PIN   = 35;
 const int LO_PLUS   = 32;
@@ -127,38 +128,38 @@ const int RFID_SS   = 5;
 const int RFID_RST  = 4;
 
 // ---------------------------------------------------------------- RFID
-const int MAX_CARDS = 20;                // numarul maxim de carduri memorate
+const int MAX_CARDS = 20;                // the maximum number of stored cards
 MFRC522 rfid(RFID_SS, RFID_RST);
-Preferences prefs;                       // memorie permanenta (ramane si fara curent)
+Preferences prefs;                       // permanent memory (kept without power)
 String cards[MAX_CARDS];
 int nCards = 0;
 SemaphoreHandle_t cardsMutex;
 
-// ---------------------------------------------------------------- esantionare
+// ---------------------------------------------------------------- sampling
 const unsigned long SAMPLE_US = 2000;    // 500 Hz
-const int OVERSAMPLE = 4;                // 4 citiri ADC mediate per esantion
+const int OVERSAMPLE = 4;                // 4 ADC readings averaged per sample
 unsigned long nextSample;
 bool quietMode = false;
 
 // ---------------------------------------------------------------- EMG
 float emgBase = 0, emgEnv = 0;
-const float EMG_A_BASE = 0.10f;          // trece-sus ~8 Hz (scoate deriva si miscarea lenta)
-const float EMG_A_ENV  = 0.02f;          // netezire anvelopa ~1.6 Hz
+const float EMG_A_BASE = 0.10f;          // high-pass ~8 Hz (removes drift and slow movement)
+const float EMG_A_ENV  = 0.02f;          // envelope smoothing ~1.6 Hz
 float emgRest = 1e9, emgMax = 0;
-const float EMG_MIN_SPAN = 8.0f;         // diferenta minima repaus-maxim (evita zgomotul amplificat)
+const float EMG_MIN_SPAN = 8.0f;         // minimum rest-max difference (avoids amplified noise)
 int emgLevel = 0;
 unsigned long nextEmgPrint = 0;
-// calibrare (fara sa blocheze esantionarea)
+// calibration (without blocking the sampling)
 enum CalState { CAL_NONE, CAL_SETTLE, CAL_REST, CAL_WAIT, CAL_MAX };
 CalState calState = CAL_NONE;
 unsigned long calEnd = 0;
 double calSum = 0; long calN = 0; float calPeak = 0;
 
-// ---------------------------------------------------------------- puls
+// ---------------------------------------------------------------- pulse
 float pulseBase = 0, pulseLp = 0, pulseAmp = 0;
-const float PULSE_A_BASE = 0.005f;       // trece-sus ~0.4 Hz
-const float PULSE_A_LP   = 0.10f;        // trece-jos ~8 Hz
-const float PULSE_MIN_AMP = 15.0f;       // sub asta: nu e deget/ureche pe senzor
+const float PULSE_A_BASE = 0.005f;       // high-pass ~0.4 Hz
+const float PULSE_A_LP   = 0.10f;        // low-pass ~8 Hz
+const float PULSE_MIN_AMP = 15.0f;       // below this: no finger/ear on the sensor
 bool pulseAbove = false;
 unsigned long lastBeatMs = 0;
 const int IBI_N = 8;
@@ -167,14 +168,14 @@ int ibiCount = 0, ibiPos = 0;
 unsigned long nextNoFingerMsg = 0;
 int lastBpm = 0;
 
-// ---------------------------------------------------------------- pentru E (250/s)
+// ---------------------------------------------------------------- for E (250/s)
 long accPulse = 0, accEmg = 0;
 int accN = 0;
 bool accLeadOff = false;
 
-// Mesaje text: doar in modul pentru aplicatie (in Serial Plotter ar strica graficul)
+// Text messages: only in app mode (in the Serial Plotter they would break the chart)
 void info(const char *fmt, ...) {
-  if (MOD_PLOTTER) return;
+  if (PLOTTER_MODE) return;
   char buf[200];
   va_list ap;
   va_start(ap, fmt);
@@ -185,7 +186,7 @@ void info(const char *fmt, ...) {
 }
 
 // ============================================================================
-//  ADC cu oversampling
+//  ADC with oversampling
 // ============================================================================
 int readAvg(int pin) {
   long s = 0;
@@ -194,11 +195,11 @@ int readAvg(int pin) {
 }
 
 // ============================================================================
-//  RFID: memorie permanenta
+//  RFID: permanent memory
 // ============================================================================
 void loadCards() {
   prefs.begin("rfid", true);
-  nCards = min((int)prefs.getInt("n", 0), MAX_CARDS);   // (int): getInt intoarce int32_t
+  nCards = min((int)prefs.getInt("n", 0), MAX_CARDS);   // (int): getInt returns int32_t
   for (int i = 0; i < nCards; i++) {
     cards[i] = prefs.getString(("c" + String(i)).c_str(), "");
   }
@@ -210,7 +211,7 @@ int findCard(const String &uid) {
   return -1;
 }
 
-int registerCard(const String &uid) {          // intoarce indexul sau -1 daca e plin
+int registerCard(const String &uid) {          // returns the index, or -1 if full
   if (nCards >= MAX_CARDS) return -1;
   cards[nCards] = uid;
   prefs.begin("rfid", false);
@@ -227,7 +228,7 @@ void clearCards() {
   nCards = 0;
 }
 
-// Ruleaza pe nucleul 0, separat de esantionare.
+// Runs on core 0, separate from the sampling.
 void rfidTask(void *) {
   String lastUid = "";
   unsigned long lastTime = 0;
@@ -242,7 +243,7 @@ void rfidTask(void *) {
       rfid.PICC_HaltA();
       rfid.PCD_StopCrypto1();
 
-      // acelasi card tinut pe cititor: o singura data la 3 secunde
+      // same card held on the reader: only once every 3 seconds
       if (uid != lastUid || millis() - lastTime > 3000) {
         lastUid = uid;
         lastTime = millis();
@@ -257,15 +258,15 @@ void rfidTask(void *) {
         xSemaphoreGive(cardsMutex);
 
         if (idx < 0) {
-          info("Memorie plina (%d/%d carduri) - cardul %s NU a fost inregistrat. "
-               "Comanda X sterge cardurile.", MAX_CARDS, MAX_CARDS, uid.c_str());
+          info("Memory full (%d/%d cards) - card %s was NOT registered. "
+               "Command X deletes the cards.", MAX_CARDS, MAX_CARDS, uid.c_str());
         } else {
           if (isNew) {
-            info("Card nou inregistrat: %s (#%d, %d/%d)", uid.c_str(), idx + 1, total, MAX_CARDS);
+            info("New card registered: %s (#%d, %d/%d)", uid.c_str(), idx + 1, total, MAX_CARDS);
           } else {
-            info("Card cunoscut: %s (#%d)", uid.c_str(), idx + 1);
+            info("Known card: %s (#%d)", uid.c_str(), idx + 1);
           }
-          if (!MOD_PLOTTER) Serial.printf("R,%s\n", uid.c_str());
+          if (!PLOTTER_MODE) Serial.printf("R,%s\n", uid.c_str());
         }
       }
     }
@@ -274,42 +275,42 @@ void rfidTask(void *) {
 }
 
 // ============================================================================
-//  EMG: anvelopa + nivel 0..1023
+//  EMG: envelope + level 0..1023
 // ============================================================================
 void processEmg(int raw) {
   emgBase += EMG_A_BASE * (raw - emgBase);
   emgEnv  += EMG_A_ENV * (fabsf(raw - emgBase) - emgEnv);
 
-  // calibrare pas cu pas
+  // step-by-step calibration
   if (calState != CAL_NONE) {
     unsigned long now = millis();
     if (calState == CAL_REST) { calSum += emgEnv; calN++; }
     if (calState == CAL_MAX && emgEnv > calPeak) calPeak = emgEnv;
     if (now >= calEnd) {
       if (calState == CAL_SETTLE) {
-        info("Calibrare: stai RELAXAT 3 secunde...");
+        info("Calibration: stay RELAXED for 3 seconds...");
         calState = CAL_REST; calEnd = now + 3000; calSum = 0; calN = 0;
       } else if (calState == CAL_REST) {
         emgRest = calN ? calSum / calN : emgEnv;
-        info("Acum INCORDEAZA muschiul la MAXIM 3 secunde!");
+        info("Now TENSE the muscle to the MAXIMUM for 3 seconds!");
         calState = CAL_WAIT; calEnd = now + 500;
       } else if (calState == CAL_WAIT) {
         calState = CAL_MAX; calEnd = now + 3000; calPeak = 0;
       } else if (calState == CAL_MAX) {
         emgMax = max(calPeak, emgRest + EMG_MIN_SPAN);
         if (calPeak - emgRest < EMG_MIN_SPAN) {
-          info("Atentie: diferenta mica relaxat/incordat - verifica electrozii.");
+          info("Warning: small relaxed/tensed difference - check the electrodes.");
         }
-        info("Calibrare gata. Repaus=%.1f Maxim=%.1f", emgRest, emgMax);
+        info("Calibration done. Rest=%.1f Max=%.1f", emgRest, emgMax);
         calState = CAL_NONE;
       }
     }
   }
 
-  // fara calibrare: repausul urmareste minimul, maximul scade foarte incet
+  // without calibration: rest follows the minimum, the maximum decays very slowly
   if (calState == CAL_NONE) {
     if (emgEnv < emgRest) emgRest = emgEnv;
-    else emgRest += (emgEnv - emgRest) * 0.00005f;   // urca incet daca semnalul de baza creste
+    else emgRest += (emgEnv - emgRest) * 0.00005f;   // rises slowly if the baseline signal goes up
     emgMax = max(emgMax * 0.99998f, emgEnv);
     if (emgMax < emgRest + EMG_MIN_SPAN) emgMax = emgRest + EMG_MIN_SPAN;
   }
@@ -318,14 +319,14 @@ void processEmg(int raw) {
 }
 
 // ============================================================================
-//  PULS: detectia batailor si intervalele R-R (IBI)
+//  PULSE: beat detection and R-R intervals (IBI)
 // ============================================================================
 void processPulse(int raw) {
   pulseBase += PULSE_A_BASE * (raw - pulseBase);
   pulseLp   += PULSE_A_LP * ((raw - pulseBase) - pulseLp);
   float x = pulseLp;
 
-  // amplitudinea semnalului, cu scadere lenta (~2 s)
+  // the signal amplitude, with a slow decay (~2 s)
   pulseAmp = max(pulseAmp * 0.999f, fabsf(x));
   unsigned long now = millis();
 
@@ -333,7 +334,7 @@ void processPulse(int raw) {
     ibiCount = 0;
     lastBpm = 0;
     if (now >= nextNoFingerMsg) {
-      info("Puls: nu detectez degetul/urechea pe senzor");
+      info("Pulse: no finger/ear detected on the sensor");
       nextNoFingerMsg = now + 3000;
     }
     return;
@@ -341,12 +342,12 @@ void processPulse(int raw) {
 
   float thr = 0.5f * pulseAmp;
   bool above = x > thr;
-  // bataie = trecere in sus peste prag, la minim 300 ms de precedenta (max 200 BPM)
+  // beat = upward crossing of the threshold, at least 300 ms after the previous one (max 200 BPM)
   if (above && !pulseAbove && now - lastBeatMs > 300) {
     unsigned long ibi = now - lastBeatMs;
     lastBeatMs = now;
     if (ibi >= 300 && ibi <= 2000) {
-      // respingem batai false: abatere mai mare de 40% fata de media recenta
+      // reject false beats: a deviation of more than 40% from the recent average
       bool ok = true;
       if (ibiCount >= 3) {
         unsigned long sum = 0;
@@ -364,7 +365,7 @@ void processPulse(int raw) {
         for (int i = 0; i < n; i++) sum += ibis[i];
         int bpm = (int)(60000.0f * n / sum + 0.5f);
         lastBpm = bpm;
-        if (!MOD_PLOTTER) Serial.printf("B,%d,%lu\n", bpm, ibi);
+        if (!PLOTTER_MODE) Serial.printf("B,%d,%lu\n", bpm, ibi);
       }
     }
   }
@@ -372,27 +373,27 @@ void processPulse(int raw) {
 }
 
 // ============================================================================
-//  Comenzi din Serial Monitor
+//  Commands from the Serial Monitor
 // ============================================================================
 void handleCommands() {
   while (Serial.available()) {
     char c = toupper(Serial.read());
     if (c == 'C') {
       calState = CAL_SETTLE; calEnd = millis() + 1000;
-      info("Pregatire calibrare EMG...");
+      info("Preparing EMG calibration...");
     } else if (c == 'L') {
       xSemaphoreTake(cardsMutex, portMAX_DELAY);
-      info("Carduri memorate: %d/%d", nCards, MAX_CARDS);
+      info("Stored cards: %d/%d", nCards, MAX_CARDS);
       for (int i = 0; i < nCards; i++) info("  #%d  %s", i + 1, cards[i].c_str());
       xSemaphoreGive(cardsMutex);
     } else if (c == 'X') {
       xSemaphoreTake(cardsMutex, portMAX_DELAY);
       clearCards();
       xSemaphoreGive(cardsMutex);
-      info("Toate cardurile au fost sterse.");
+      info("All cards have been deleted.");
     } else if (c == 'Q') {
       quietMode = !quietMode;
-      info("Mod liniste %s", quietMode ? "PORNIT (fara linii E)" : "OPRIT");
+      info("Quiet mode %s", quietMode ? "ON (no E lines)" : "OFF");
     }
   }
 }
@@ -402,14 +403,14 @@ void setup() {
   Serial.begin(115200);
   delay(300);
 
-  // radioul oprit = mai putin zgomot pe ADC
+  // radio off = less noise on the ADC
   WiFi.mode(WIFI_OFF);
   btStop();
 
   pinMode(LO_PLUS, INPUT);
   pinMode(LO_MINUS, INPUT);
   analogReadResolution(12);                       // 0..4095
-  analogSetPinAttenuation(PULSE_PIN, ADC_11db);   // domeniu ~0..3.1 V
+  analogSetPinAttenuation(PULSE_PIN, ADC_11db);   // range ~0..3.1 V
   analogSetPinAttenuation(EMG_PIN, ADC_11db);
   emgBase = readAvg(EMG_PIN);
   pulseBase = readAvg(PULSE_PIN);
@@ -419,20 +420,20 @@ void setup() {
   SPI.begin(18, 19, 23, RFID_SS);                 // SCK, MISO, MOSI, SS
   rfid.PCD_Init();
   byte v = rfid.PCD_ReadRegister(MFRC522::VersionReg);
-  if (v == 0x00 || v == 0xFF) info("RC522 negasit - verifica firele SPI si 3.3V");
-  else info("RC522 OK - %d/%d carduri memorate", nCards, MAX_CARDS);
+  if (v == 0x00 || v == 0xFF) info("RC522 not found - check the SPI wires and 3.3V");
+  else info("RC522 OK - %d/%d cards stored", nCards, MAX_CARDS);
   xTaskCreatePinnedToCore(rfidTask, "rfid", 4096, NULL, 1, NULL, 0);
 
-  info("Readiness Station v2 pornit. Comenzi: C=calibrare EMG, L=carduri, X=sterge carduri, Q=liniste");
+  info("CoraOne v2 started. Commands: C=EMG calibration, L=cards, X=delete cards, Q=quiet");
   nextSample = micros();
   nextEmgPrint = millis();
 }
 
 void loop() {
-  // ------------------------------------------------ esantion la 500 Hz
+  // ------------------------------------------------ sample at 500 Hz
   if ((long)(micros() - nextSample) >= 0) {
     nextSample += SAMPLE_US;
-    // daca am ramas mult in urma (ex. dupa o comanda), nu recuperam in rafala
+    // if we fell far behind (e.g. after a command), do not catch up in a burst
     if ((long)(micros() - nextSample) > 20000) nextSample = micros() + SAMPLE_US;
 
     int pulse = readAvg(PULSE_PIN);
@@ -443,24 +444,24 @@ void loop() {
     if (!leadOff) processEmg(emg);
     else emgLevel = 0;
 
-    // 2 esantioane -> o linie E (250/s), ca aplicatia Python sa primeasca FS = 250
+    // 2 samples -> one E line (250/s), so the Python app receives FS = 250
     accPulse += pulse; accEmg += emg; accN++;
     accLeadOff |= leadOff;
     if (accN == 2) {
-      if (!MOD_PLOTTER && !quietMode) {
+      if (!PLOTTER_MODE && !quietMode) {
         Serial.printf("E,%ld,%ld\n", accPulse / 2, accLeadOff ? -1L : accEmg / 2);
       }
       accPulse = accEmg = 0; accN = 0; accLeadOff = false;
     }
   }
 
-  // ------------------------------------------------ 50 de linii pe secunda
+  // ------------------------------------------------ 50 lines per second
   if (millis() >= nextEmgPrint) {
     nextEmgPrint += 20;
-    if (MOD_PLOTTER) {
-      // unda de puls normalizata (+-400), ca sa se vada bine langa celelalte
+    if (PLOTTER_MODE) {
+      // the pulse wave normalised (+-400), so it shows well next to the others
       int pulsePlot = (pulseAmp >= PULSE_MIN_AMP) ? (int)(pulseLp / pulseAmp * 400) : 0;
-      Serial.printf("Puls:%d,Contractie:%d,BPM:%d\n", pulsePlot, emgLevel, lastBpm);
+      Serial.printf("Pulse:%d,Contraction:%d,BPM:%d\n", pulsePlot, emgLevel, lastBpm);
     } else {
       Serial.printf("M,%d\n", emgLevel);
     }

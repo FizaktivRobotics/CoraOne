@@ -1,31 +1,31 @@
 """
-Antrenorul AI: primeste masuratorile si recomandarile calculate dupa reguli
-si le explica sportivului, pentru sportul ales.
+The AI coach: receives the measurements and the rule-based recommendations
+and explains them to the athlete, for the chosen sport.
 
-Foloseste Claude daca exista variabila de mediu ANTHROPIC_API_KEY.
-Fara cheie (sau fara internet) construieste un text din reguli.
+Uses Claude if the ANTHROPIC_API_KEY environment variable is set.
+Without a key (or without internet) it builds a text from rules.
 """
 import json
 import os
 
 MODEL = os.environ.get("AI_MODEL", "claude-sonnet-5-5")
 
-SYSTEM_PROMPT = """Ești antrenorul virtual al unei stații de evaluare sportivă.
-Primești profilul sportivului, valori măsurate înainte, în timpul și după un efort
-scurt (5 flotări): puls PPG, intervale R-R, EMG, scanare corporală, tempoul flotărilor,
-evoluția față de evaluarea anterioară (dacă există), recomandarea calorică și zonele
-de îmbunătățit, calculate deja după reguli fixe pentru sportul ales.
+SYSTEM_PROMPT = """You are the virtual coach of a sports assessment station.
+You receive the athlete's profile, values measured before, during and after a short
+effort (5 push-ups): PPG heart rate, R-R intervals, EMG, body scan, push-up tempo,
+progress compared with the previous assessment (if any), the calorie recommendation
+and the areas to improve, already calculated with fixed rules for the chosen sport.
 
-Scrie în limba română, pe înțelesul unui sportiv amator, maximum 190 de cuvinte:
-**Pe scurt:** o propoziție despre cum stă față de cerințele sportului.
-**Față de data trecută:** 1-2 puncte (sari peste dacă e prima evaluare).
-**Unde să lucrezi:** 2-3 puncte, fiecare legat de o valoare concretă și cu un exercițiu.
-**Primul pas de săptămâna asta:** o acțiune concretă.
+Write in English, in terms an amateur athlete understands, at most 190 words:
+**In short:** one sentence on how they measure up to the demands of the sport.
+**Compared with last time:** 1-2 points (skip this if it is the first assessment).
+**Where to work:** 2-3 points, each tied to a concrete value and with an exercise.
+**First step this week:** one concrete action.
 
-Reguli: nu schimba scorurile, zonele sau caloriile primite și nu da alte cifre de
-nutriție decât cele primite. Nu pune diagnostice medicale. Body fat-ul e o estimare
-aproximativă: nu insista pe el. Dacă sportivul are sub 18 ani, nu vorbi despre slăbit.
-Încheie cu o propoziție scurtă că valorile sunt orientative."""
+Rules: do not change the scores, areas or calories you received and do not give any
+nutrition figures other than the ones you received. Do not make medical diagnoses.
+Body fat is a rough estimate: do not dwell on it. If the athlete is under 18, do not
+talk about losing weight. End with a short sentence saying the values are indicative."""
 
 
 def _round(x):
@@ -58,22 +58,22 @@ def explain(profile, results, sport, recs):
             )
             return msg.content[0].text, f"Claude ({MODEL})"
         except Exception as e:
-            print("AI indisponibil, folosesc explicatia locala:", e)
-    return _local(recs, sport), "explicație locală (fără AI)"
+            print("AI unavailable, using the local explanation:", e)
+    return _local(recs, sport), "local explanation (no AI)"
 
 
 def _local(recs, sport):
     lines = []
     fit = recs.get("potrivire")
     if fit is not None:
-        level = "foarte bine" if fit >= 75 else "bine, cu loc de progres" if fit >= 55 else "la început de drum"
-        lines.append(f"**Pe scurt:** pentru {sport.lower()} stai {level} (potrivire {fit:.0f}/100).")
+        level = "very well" if fit >= 75 else "well, with room to improve" if fit >= 55 else "just getting started"
+        lines.append(f"**In short:** for {sport.lower()} you are doing {level} (fit {fit:.0f}/100).")
     if recs.get("puncte_forte"):
-        lines.append("**Ce faci bine:** " + ", ".join(recs["puncte_forte"]).lower() + ".")
+        lines.append("**What you do well:** " + ", ".join(recs["puncte_forte"]).lower() + ".")
     if recs.get("de_imbunatatit"):
         items = "\n".join(f"- **{r['zona']}** ({r['scor']:.0f}/100): {r['sfat']}"
                           for r in recs["de_imbunatatit"])
-        lines.append("**Unde să lucrezi:**\n\n" + items)
-        lines.append(f"**Primul pas de săptămâna asta:** {recs['de_imbunatatit'][0]['sfat']}")
-    lines.append("*Valorile sunt orientative și nu înlocuiesc un control medical.*")
+        lines.append("**Where to work:**\n\n" + items)
+        lines.append(f"**First step this week:** {recs['de_imbunatatit'][0]['sfat']}")
+    lines.append("*The values are indicative and do not replace a medical check-up.*")
     return "\n\n".join(lines)

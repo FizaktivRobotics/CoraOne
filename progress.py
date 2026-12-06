@@ -1,27 +1,28 @@
 """
-Evolutia fata de evaluarea anterioara: progres, regres sau stabil, pentru fiecare valoare.
+Progress compared with the previous assessment: improved, declined or stable, for each value.
 """
 
-# cheie, eticheta, unitate, ce e mai bine ("sus" / "jos" / "interval" / None), toleranta "stabil", zecimale
+# key, label, unit, which way is better ("sus" = higher / "jos" = lower / "interval" / None),
+# tolerance for "stable", decimals
 METRICS = [
-    ("puls_repaus", "Puls în repaus", " BPM", "jos", 2, 0),
-    ("hrv", "HRV înainte de efort", " ms", "sus", 4, 0),
-    ("scadere_puls", "Recuperarea pulsului în 30 s", " BPM", "sus", 3, 0),
-    ("flotari", "Flotări complete", "", "sus", 0, 0),
-    ("cot_min_mediu", "Adâncimea flotării (cot)", "°", "jos", 3, 0),
-    ("corp_drept_min", "Corp drept la flotări", "°", "sus", 2, 0),
-    ("tempo_scor", "Scor tempo", "/100", "sus", 4, 0),
-    ("tempo_cv", "Variația ritmului", "%", "jos", 3, 0),
-    ("oboseala_emg", "Oboseala musculară (EMG)", "", "jos", 0.05, 2),
-    ("body_fat", "Body fat estimat", "%", "interval", 0.8, 1),
-    ("talie_cm", "Talie (scanare)", " cm", None, 1.0, 0),
-    ("greutate", "Greutate", " kg", None, 0.5, 1),
-    ("potrivire", "Potrivire cu sportul", "/100", "sus", 2, 0),
+    ("puls_repaus", "Resting heart rate", " BPM", "jos", 2, 0),
+    ("hrv", "HRV before exercise", " ms", "sus", 4, 0),
+    ("scadere_puls", "Heart rate recovery in 30 s", " BPM", "sus", 3, 0),
+    ("flotari", "Full push-ups", "", "sus", 0, 0),
+    ("cot_min_mediu", "Push-up depth (elbow)", "°", "jos", 3, 0),
+    ("corp_drept_min", "Straight body in push-ups", "°", "sus", 2, 0),
+    ("tempo_scor", "Tempo score", "/100", "sus", 4, 0),
+    ("tempo_cv", "Rhythm variation", "%", "jos", 3, 0),
+    ("oboseala_emg", "Muscle fatigue (EMG)", "", "jos", 0.05, 2),
+    ("body_fat", "Estimated body fat", "%", "interval", 0.8, 1),
+    ("talie_cm", "Waist (scan)", " cm", None, 1.0, 0),
+    ("greutate", "Weight", " kg", None, 0.5, 1),
+    ("potrivire", "Fit with the sport", "/100", "sus", 2, 0),
 ]
 
 
 def session_record(results, profile):
-    """Valorile unei sesiuni care se salveaza pe card si se compara data viitoare."""
+    """The values of a session that are saved on the card and compared next time."""
     from datetime import datetime
     pf = results.get("flotari") or {}
     t = pf.get("tempo") or {}
@@ -46,7 +47,9 @@ def session_record(results, profile):
 
 
 def compare(prev, cur, bf_range):
-    """Intoarce randurile tabelului de evolutie si un rezumat."""
+    """Returns the rows of the progress table and a summary.
+    Verdict codes (stored in the data): progres = improved, regres = declined,
+    stabil = stable, schimbare = changed."""
     if not prev:
         return {"rows": [], "progres": 0, "regres": 0, "stabil": 0, "data": None}
     rows, counts = [], {"progres": 0, "regres": 0, "stabil": 0}
@@ -55,7 +58,7 @@ def compare(prev, cur, bf_range):
         if a is None or b is None:
             continue
         if key == "potrivire" and prev.get("sport") != cur.get("sport"):
-            continue                               # alt sport: nu se compara
+            continue                               # different sport: not compared
         d = b - a
         if abs(d) <= tol:
             verdict = "stabil"

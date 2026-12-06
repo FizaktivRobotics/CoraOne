@@ -1,12 +1,12 @@
 """
-Receptionarea datelor de la ESP32 (sau simularea lor in modul demo).
+Receiving the data from the ESP32 (or simulating it in demo mode).
 
-ESP32 trimite pe USB linii de forma:
-    E,<puls>,<emg>   la 250 Hz
-        puls = senzorul PPG (deget/ureche), 0..4095
-        emg  = AD8232 pus pe muschi, 0..4095 (-1 = electrod desprins)
-    R,<uid>          un card RFID a fost apropiat de cititor
-    I,<mesaj>        informatii
+The ESP32 sends lines over USB in this form:
+    E,<pulse>,<emg>  at 250 Hz
+        pulse = the PPG sensor (finger/ear), 0..4095
+        emg   = AD8232 placed on the muscle, 0..4095 (-1 = electrode detached)
+    R,<uid>          an RFID card was held to the reader
+    I,<message>      information
 """
 import queue
 import threading
@@ -14,28 +14,28 @@ import time
 
 import numpy as np
 
-FS = 250  # esantioane pe secunda
+FS = 250  # samples per second
 
 
 class SensorHub:
-    """Tine toate datele primite si evenimentele RFID."""
+    """Holds all received data and the RFID events."""
 
     def __init__(self):
         self.lock = threading.Lock()
         self.pulse = []
         self.emg = []
         self.lead_off = False
-        self.cards = queue.Queue()     # UID-uri citite de RC522
-        self.raw_lines = 0             # cate linii au venit pe serial (orice format)
+        self.cards = queue.Queue()     # UIDs read by the RC522
+        self.raw_lines = 0             # how many lines arrived on serial (any format)
         self.last_raw = ""
         self.info = []
         self.error = None
         self.running = True
-        # folosite doar de simulator, ca datele sa urmeze testul
+        # used only by the simulator, so the data follows the test
         self.sim_effort = 0.0
         self.sim_muscle = 0.0
 
-    # ---------- folosite de aplicatie ----------
+    # ---------- used by the application ----------
     def index(self):
         with self.lock:
             return len(self.pulse)
@@ -61,20 +61,20 @@ class SensorHub:
     def stop(self):
         self.running = False
 
-    # ---------- intern ----------
+    # ---------- internal ----------
     def _add_sample(self, pulse, emg):
         with self.lock:
             self.lead_off = emg < 0
             self.pulse.append(pulse)
             self.emg.append(np.nan if emg < 0 else emg)
-            # pastram maxim 15 minute in memorie
+            # keep at most 15 minutes in memory
             if len(self.pulse) > FS * 900:
                 del self.pulse[:FS * 60]
                 del self.emg[:FS * 60]
 
 
 # ============================================================================
-#  Citire de pe portul serial
+#  Reading from the serial port
 # ============================================================================
 def start_serial(hub, port, baud=115200):
     def run():
@@ -82,14 +82,14 @@ def start_serial(hub, port, baud=115200):
             import serial
             ser = serial.Serial()
             ser.port, ser.baudrate, ser.timeout = port, baud, 1
-            # IMPORTANT pentru ESP32: DTR si RTS sunt legate la pinii EN si BOOT.
-            # Daca raman active la deschiderea portului, placa sta blocata in reset
-            # si nu trimite nimic. Le dezactivam inainte de deschidere.
+            # IMPORTANT for the ESP32: DTR and RTS are wired to the EN and BOOT pins.
+            # If they stay active when the port opens, the board stays stuck in reset
+            # and sends nothing. We turn them off before opening.
             ser.dtr = False
             ser.rts = False
             ser.open()
             with ser:
-                print(f"[SERIAL] Port {port} deschis la {baud} baud. Astept date de la ESP32...")
+                print(f"[SERIAL] Port {port} open at {baud} baud. Waiting for data from the ESP32...")
                 time.sleep(0.5)
                 ser.reset_input_buffer()
                 shown = 0
@@ -99,8 +99,8 @@ def start_serial(hub, port, baud=115200):
                         continue
                     hub.raw_lines += 1
                     hub.last_raw = raw
-                    if shown < 3:                # primele linii, ca sa vedeti ce trimite placa
-                        print("[SERIAL] primit:", raw)
+                    if shown < 3:                # the first lines, so you can see what the board sends
+                        print("[SERIAL] received:", raw)
                         shown += 1
                     parts = raw.split(",")
                     try:
@@ -108,24 +108,24 @@ def start_serial(hub, port, baud=115200):
                             hub._add_sample(int(parts[1]), int(parts[2]))
                         elif parts[0] == "R" and len(parts) == 2:
                             uid = parts[1].strip().upper()
-                            print("[CARD] primit de la ESP32:", uid)
+                            print("[CARD] received from the ESP32:", uid)
                             hub.cards.put(uid)
                         elif parts[0] == "I":
                             hub.info.append(",".join(parts[1:]))
                             print("[ESP32]", hub.info[-1])
                     except ValueError:
                         continue
-        except Exception as e:           # port gresit, cablu scos etc.
+        except Exception as e:           # wrong port, cable unplugged etc.
             hub.error = str(e)
 
     threading.Thread(target=run, daemon=True).start()
 
 
 # ============================================================================
-#  Simulator (mod demo, fara senzori)
+#  Simulator (demo mode, no sensors)
 # ============================================================================
 def start_simulator(hub):
-    """Puls si EMG realiste care reactioneaza la efort si la miscare."""
+    """Realistic pulse and EMG that react to effort and movement."""
 
     def run():
         rng = np.random.default_rng()

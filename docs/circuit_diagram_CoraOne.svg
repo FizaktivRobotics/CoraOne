@@ -29,16 +29,16 @@
 <text x="415" y="219.75" font-size="2.6" text-anchor="middle" font-weight="normal" fill="#666" >E</text>
 <text x="5" y="266.58333333333337" font-size="2.6" text-anchor="middle" font-weight="normal" fill="#666" >F</text>
 <text x="415" y="266.58333333333337" font-size="2.6" text-anchor="middle" font-weight="normal" fill="#666" >F</text>
-<text x="15" y="19" font-size="6" text-anchor="start" font-weight="bold" fill="#111" >SCHEMA DE CONEXIUNI</text>
-<text x="15" y="25" font-size="3.2" text-anchor="start" font-weight="normal" fill="#444" >ESP32 DevKit V1 · AD8232 · senzor de puls PPG · RC522 (RFID) — alimentare 3,3 V din ESP32, date pe USB către laptop</text>
+<text x="15" y="19" font-size="6" text-anchor="start" font-weight="bold" fill="#111" >WIRING DIAGRAM</text>
+<text x="15" y="25" font-size="3.2" text-anchor="start" font-weight="normal" fill="#444" >ESP32 DevKit V1 · AD8232 · PPG pulse sensor · RC522 (RFID) — 3.3 V supply from the ESP32, data over USB to the laptop</text>
 <rect x="112" y="52" width="62" height="120.8" rx="2" fill="#F4F6F8" stroke="#111" stroke-width="0.6"/>
 <rect x="131" y="82" width="24" height="30" rx="0.8" fill="#D9DEE5" stroke="#111" stroke-width="0.3"/>
 <text x="143.0" y="95" font-size="2.6" text-anchor="middle" font-weight="bold" fill="#111" >ESP32-</text>
 <text x="143.0" y="99" font-size="2.6" text-anchor="middle" font-weight="bold" fill="#111" >WROOM-32</text>
 <text x="143.0" y="122" font-size="2.4" text-anchor="middle" font-weight="normal" fill="#444" >DevKit V1</text>
-<text x="143.0" y="126" font-size="2.4" text-anchor="middle" font-weight="normal" fill="#444" >30 pini</text>
+<text x="143.0" y="126" font-size="2.4" text-anchor="middle" font-weight="normal" fill="#444" >30 pins</text>
 <rect x="138.0" y="171.8" width="10" height="6" rx="0.6" fill="#C9CED6" stroke="#111" stroke-width="0.3"/>
-<text x="143.0" y="182.8" font-size="2.6" text-anchor="middle" font-weight="normal" fill="#444" >USB → laptop (alimentare 5 V + date seriale 115200)</text>
+<text x="143.0" y="182.8" font-size="2.6" text-anchor="middle" font-weight="normal" fill="#444" >USB → laptop (5 V supply + serial data at 115200)</text>
 <polyline points="107,62.0 112,62.0" fill="none" stroke="#999" stroke-width="0.25" stroke-linejoin="round"/>
 <text x="113.5" y="63.0" font-size="2.5" text-anchor="start" font-weight="normal" fill="#9AA3AD" >EN</text>
 <polyline points="107,69.2 112,69.2" fill="none" stroke="#111" stroke-width="0.45" stroke-linejoin="round"/>
@@ -100,8 +100,8 @@
 <polyline points="174,162.8 179,162.8" fill="none" stroke="#111" stroke-width="0.45" stroke-linejoin="round"/>
 <text x="172.5" y="163.8" font-size="2.5" text-anchor="end" font-weight="bold" fill="#111" >3V3</text>
 <rect x="38" y="43.2" width="44" height="30" rx="1.5" fill="#F3ECFA" stroke="#7B2FBE" stroke-width="0.5"/>
-<text x="41" y="48.2" font-size="2.8" text-anchor="start" font-weight="bold" fill="#111" >Senzor de puls PPG</text>
-<text x="41" y="51.900000000000006" font-size="2.3" text-anchor="start" font-weight="normal" fill="#555" >deget / ureche (PulseSensor)</text>
+<text x="41" y="48.2" font-size="2.8" text-anchor="start" font-weight="bold" fill="#111" >PPG pulse sensor</text>
+<text x="41" y="51.900000000000006" font-size="2.3" text-anchor="start" font-weight="normal" fill="#555" >finger / ear (PulseSensor)</text>
 <circle cx="48" cy="63.2" r="4" fill="none" stroke="#7B2FBE" stroke-width="0.35"/>
 <text x="48" y="64.2" font-size="3.2" text-anchor="middle" font-weight="normal" fill="#7B2FBE" >♥</text>
 <polyline points="82,69.2 86,69.2" fill="none" stroke="#111" stroke-width="0.45" stroke-linejoin="round"/>
@@ -112,7 +112,7 @@
 <text x="80.5" y="65.2" font-size="2.6" text-anchor="end" font-weight="bold" fill="#111" >−</text>
 <polyline points="86,69.2 107,69.2" fill="none" stroke="#7B2FBE" stroke-width="0.6" stroke-linejoin="round"/>
 <circle cx="107" cy="69.2" r="0.9" fill="#111"/>
-<text x="90" y="72.8" font-size="2.2" text-anchor="start" font-weight="normal" fill="#7B2FBE" >semnal analogic</text>
+<text x="90" y="72.8" font-size="2.2" text-anchor="start" font-weight="normal" fill="#7B2FBE" >analog signal</text>
 <polygon points="97,57.2 106,57.2 108,59.2 106,61.2 97,61.2 97,59.2" fill="#fff" stroke="#D7263D" stroke-width="0.4"/>
 <text x="101.5" y="60.2" font-size="2.4" text-anchor="middle" font-weight="bold" fill="#D7263D" >3V3</text>
 <polyline points="86,59.2 97,59.2" fill="none" stroke="#D7263D" stroke-width="0.45" stroke-linejoin="round"/>
@@ -121,22 +121,22 @@
 <polyline points="86,64.2 97,64.2" fill="none" stroke="#111111" stroke-width="0.45" stroke-linejoin="round"/>
 <rect x="38" y="81.8" width="44" height="45.8" rx="1.5" fill="#FBECEC" stroke="#C8312F" stroke-width="0.5"/>
 <text x="41" y="86.8" font-size="2.9" text-anchor="start" font-weight="bold" fill="#111" >AD8232</text>
-<text x="41" y="90.39999999999999" font-size="2.3" text-anchor="start" font-weight="normal" fill="#555" >modul EMG</text>
+<text x="41" y="90.39999999999999" font-size="2.3" text-anchor="start" font-weight="normal" fill="#555" >EMG module</text>
 <polyline points="82,90.8 86,90.8" fill="none" stroke="#111" stroke-width="0.45" stroke-linejoin="round"/>
 <text x="80.5" y="91.8" font-size="2.5" text-anchor="end" font-weight="bold" fill="#111" >OUTPUT</text>
 <polyline points="86,90.8 107,90.8" fill="none" stroke="#1D7A4E" stroke-width="0.6" stroke-linejoin="round"/>
 <circle cx="107" cy="90.8" r="0.9" fill="#111"/>
-<text x="90" y="89.6" font-size="2.1" text-anchor="start" font-weight="normal" fill="#1D7A4E" >semnal mușchi</text>
+<text x="90" y="89.6" font-size="2.1" text-anchor="start" font-weight="normal" fill="#1D7A4E" >muscle signal</text>
 <polyline points="82,98.0 86,98.0" fill="none" stroke="#111" stroke-width="0.45" stroke-linejoin="round"/>
 <text x="80.5" y="99.0" font-size="2.5" text-anchor="end" font-weight="bold" fill="#111" >LO+</text>
 <polyline points="86,98.0 107,98.0" fill="none" stroke="#2E86DE" stroke-width="0.6" stroke-linejoin="round"/>
 <circle cx="107" cy="98.0" r="0.9" fill="#111"/>
-<text x="90" y="96.8" font-size="2.1" text-anchor="start" font-weight="normal" fill="#2E86DE" >electrod desprins +</text>
+<text x="90" y="96.8" font-size="2.1" text-anchor="start" font-weight="normal" fill="#2E86DE" >electrode off +</text>
 <polyline points="82,105.2 86,105.2" fill="none" stroke="#111" stroke-width="0.45" stroke-linejoin="round"/>
 <text x="80.5" y="106.2" font-size="2.5" text-anchor="end" font-weight="bold" fill="#111" >LO−</text>
 <polyline points="86,105.2 107,105.2" fill="none" stroke="#2E86DE" stroke-width="0.6" stroke-linejoin="round"/>
 <circle cx="107" cy="105.2" r="0.9" fill="#111"/>
-<text x="90" y="104.0" font-size="2.1" text-anchor="start" font-weight="normal" fill="#2E86DE" >electrod desprins −</text>
+<text x="90" y="104.0" font-size="2.1" text-anchor="start" font-weight="normal" fill="#2E86DE" >electrode off −</text>
 <polyline points="82,112.4 86,112.4" fill="none" stroke="#111" stroke-width="0.45" stroke-linejoin="round"/>
 <text x="80.5" y="113.4" font-size="2.5" text-anchor="end" font-weight="bold" fill="#111" >3.3V</text>
 <polyline points="86,112.4 97,112.4" fill="none" stroke="#D7263D" stroke-width="0.45" stroke-linejoin="round"/>
@@ -147,32 +147,32 @@
 <polyline points="86,119.6 97,119.6" fill="none" stroke="#111111" stroke-width="0.45" stroke-linejoin="round"/>
 <polygon points="97,117.6 106,117.6 108,119.6 106,121.6 97,121.6 97,119.6" fill="#fff" stroke="#111111" stroke-width="0.4"/>
 <text x="101.5" y="120.6" font-size="2.4" text-anchor="middle" font-weight="bold" fill="#111111" >GND</text>
-<text x="80.5" y="126.1" font-size="2.1" text-anchor="end" font-weight="normal" fill="#777" >SDN – neconectat</text>
+<text x="80.5" y="126.1" font-size="2.1" text-anchor="end" font-weight="normal" fill="#777" >SDN – not connected</text>
 <rect x="45" y="126.6" width="6" height="4" rx="0" fill="#ddd" stroke="#111" stroke-width="0.3"/>
-<text x="53" y="130.6" font-size="2.2" text-anchor="start" font-weight="normal" fill="#555" >mufă jack 3,5 mm</text>
+<text x="53" y="130.6" font-size="2.2" text-anchor="start" font-weight="normal" fill="#555" >3.5 mm jack socket</text>
 <polyline points="48,130.6 48,135.6 41,135.6 41,145.1" fill="none" stroke="#D7263D" stroke-width="0.6" stroke-linejoin="round"/>
 <circle cx="41" cy="149.6" r="4.2" fill="#fff" stroke="#D7263D" stroke-width="0.6"/>
 <circle cx="41" cy="149.6" r="1.5" fill="#D7263D" stroke="#D7263D" stroke-width="0.35"/>
 <text x="41" y="157.6" font-size="2.6" text-anchor="middle" font-weight="bold" fill="#111" >H1</text>
-<text x="41" y="160.79999999999998" font-size="2.0" text-anchor="middle" font-weight="normal" fill="#555" >RA · roșu</text>
+<text x="41" y="160.79999999999998" font-size="2.0" text-anchor="middle" font-weight="normal" fill="#555" >RA · red</text>
 <polyline points="48,130.6 48,135.6 59,135.6 59,145.1" fill="none" stroke="#E1B400" stroke-width="0.6" stroke-linejoin="round"/>
 <circle cx="59" cy="149.6" r="4.2" fill="#fff" stroke="#E1B400" stroke-width="0.6"/>
 <circle cx="59" cy="149.6" r="1.5" fill="#E1B400" stroke="#E1B400" stroke-width="0.35"/>
 <text x="59" y="157.6" font-size="2.6" text-anchor="middle" font-weight="bold" fill="#111" >H2</text>
-<text x="59" y="160.79999999999998" font-size="2.0" text-anchor="middle" font-weight="normal" fill="#555" >LA · galben</text>
+<text x="59" y="160.79999999999998" font-size="2.0" text-anchor="middle" font-weight="normal" fill="#555" >LA · yellow</text>
 <polyline points="48,130.6 48,135.6 77,135.6 77,145.1" fill="none" stroke="#1E9E50" stroke-width="0.6" stroke-linejoin="round"/>
 <circle cx="77" cy="149.6" r="4.2" fill="#fff" stroke="#1E9E50" stroke-width="0.6"/>
 <circle cx="77" cy="149.6" r="1.5" fill="#1E9E50" stroke="#1E9E50" stroke-width="0.35"/>
 <text x="77" y="157.6" font-size="2.6" text-anchor="middle" font-weight="bold" fill="#111" >GND</text>
-<text x="77" y="160.79999999999998" font-size="2.0" text-anchor="middle" font-weight="normal" fill="#555" >RL · verde</text>
-<text x="36" y="168.6" font-size="2.2" text-anchor="start" font-weight="normal" fill="#555" >H1 și H2 pe burta mușchiului (la 2–3 cm), GND pe o zonă osoasă</text>
-<text x="36" y="172.1" font-size="2.2" text-anchor="start" font-weight="normal" fill="#555" >(cot / încheietură); bornele H1 · H2 · GND sunt pe spatele carcasei.</text>
+<text x="77" y="160.79999999999998" font-size="2.0" text-anchor="middle" font-weight="normal" fill="#555" >RL · green</text>
+<text x="36" y="168.6" font-size="2.2" text-anchor="start" font-weight="normal" fill="#555" >H1 and H2 on the belly of the muscle (2–3 cm apart), GND on a bony area</text>
+<text x="36" y="172.1" font-size="2.2" text-anchor="start" font-weight="normal" fill="#555" >(elbow / wrist); the H1 · H2 · GND terminals are on the back of the case.</text>
 <polyline points="107,155.60000000000002 99,155.60000000000002" fill="none" stroke="#111111" stroke-width="0.45" stroke-linejoin="round"/>
 <polygon points="90,153.60000000000002 99,153.60000000000002 99,155.60000000000002 99,157.60000000000002 90,157.60000000000002 88,155.60000000000002" fill="#fff" stroke="#111111" stroke-width="0.4"/>
 <text x="94.5" y="156.60000000000002" font-size="2.4" text-anchor="middle" font-weight="bold" fill="#111111" >GND</text>
 <rect x="204" y="50.0" width="46" height="120.80000000000001" rx="1.5" fill="#EAF1FB" stroke="#1F5FBF" stroke-width="0.5"/>
 <text x="247" y="55.0" font-size="2.9" text-anchor="end" font-weight="bold" fill="#111" >RC522</text>
-<text x="247" y="58.6" font-size="2.3" text-anchor="end" font-weight="normal" fill="#555" >cititor RFID 13,56 MHz</text>
+<text x="247" y="58.6" font-size="2.3" text-anchor="end" font-weight="normal" fill="#555" >13.56 MHz RFID reader</text>
 <polyline points="200,62.0 204,62.0" fill="none" stroke="#111" stroke-width="0.45" stroke-linejoin="round"/>
 <text x="205.5" y="63.0" font-size="2.5" text-anchor="start" font-weight="bold" fill="#111" >MOSI</text>
 <polyline points="179,62.0 200,62.0" fill="none" stroke="#E67E22" stroke-width="0.6" stroke-linejoin="round"/>
@@ -202,91 +202,91 @@
 <polyline points="179,162.8 200,162.8" fill="none" stroke="#D7263D" stroke-width="0.6" stroke-linejoin="round"/>
 <circle cx="179" cy="162.8" r="0.9" fill="#111"/>
 <polyline points="200,123.19999999999999 204,123.19999999999999" fill="none" stroke="#999" stroke-width="0.25" stroke-linejoin="round"/>
-<text x="205.5" y="124.19999999999999" font-size="2.3" text-anchor="start" font-weight="normal" fill="#999" >IRQ – neconectat</text>
+<text x="205.5" y="124.19999999999999" font-size="2.3" text-anchor="start" font-weight="normal" fill="#999" >IRQ – not connected</text>
 <rect x="226" y="124.8" width="19" height="32" rx="1.5" fill="none" stroke="#C9A227" stroke-width="0.5"/>
 <rect x="229" y="127.8" width="13" height="26" rx="1" fill="none" stroke="#C9A227" stroke-width="0.35"/>
-<text x="235.5" y="141.8" font-size="2.1" text-anchor="middle" font-weight="normal" fill="#8E6E00" >antenă</text>
+<text x="235.5" y="141.8" font-size="2.1" text-anchor="middle" font-weight="normal" fill="#8E6E00" >antenna</text>
 <text x="182" y="60.8" font-size="2.2" text-anchor="start" font-weight="normal" fill="#E67E22" >SPI · VSPI</text>
 <polyline points="184,162.8 184,169.8 187,169.8" fill="none" stroke="#D7263D" stroke-width="0.5" stroke-linejoin="round"/>
 <circle cx="184" cy="162.8" r="0.9" fill="#111"/>
 <polygon points="187,167.8 196,167.8 198,169.8 196,171.8 187,171.8 187,169.8" fill="#fff" stroke="#D7263D" stroke-width="0.4"/>
 <text x="191.5" y="170.8" font-size="2.4" text-anchor="middle" font-weight="bold" fill="#D7263D" >3V3</text>
-<text x="258" y="30" font-size="3.4" text-anchor="start" font-weight="bold" fill="#111" >TABEL DE CONEXIUNI</text>
+<text x="258" y="30" font-size="3.4" text-anchor="start" font-weight="bold" fill="#111" >CONNECTION TABLE</text>
 <rect x="258" y="33" width="151" height="6.2" rx="0" fill="#1AA385" stroke="#1AA385" stroke-width="0.35"/>
-<text x="259.5" y="37.2" font-size="2.6" text-anchor="start" font-weight="bold" fill="#fff" >Modul</text>
-<text x="283.5" y="37.2" font-size="2.6" text-anchor="start" font-weight="bold" fill="#fff" >Pin modul</text>
+<text x="259.5" y="37.2" font-size="2.6" text-anchor="start" font-weight="bold" fill="#fff" >Module</text>
+<text x="283.5" y="37.2" font-size="2.6" text-anchor="start" font-weight="bold" fill="#fff" >Module pin</text>
 <text x="301.5" y="37.2" font-size="2.6" text-anchor="start" font-weight="bold" fill="#fff" >Pin ESP32</text>
-<text x="321.5" y="37.2" font-size="2.6" text-anchor="start" font-weight="bold" fill="#fff" >Rol</text>
+<text x="321.5" y="37.2" font-size="2.6" text-anchor="start" font-weight="bold" fill="#fff" >Role</text>
 <rect x="258" y="39.2" width="151" height="6.2" rx="0" fill="#fff" stroke="#C8CED6" stroke-width="0.2"/>
-<text x="259.5" y="43.400000000000006" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >Puls PPG</text>
+<text x="259.5" y="43.400000000000006" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >PPG pulse</text>
 <text x="283.5" y="43.400000000000006" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >S</text>
 <text x="301.5" y="43.400000000000006" font-size="2.45" text-anchor="start" font-weight="bold" fill="#111" >VP (GPIO36)</text>
-<text x="321.5" y="43.400000000000006" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >semnal analogic puls, ADC1</text>
+<text x="321.5" y="43.400000000000006" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >analog pulse signal, ADC1</text>
 <rect x="258" y="45.4" width="151" height="6.2" rx="0" fill="#F4F6F8" stroke="#C8CED6" stroke-width="0.2"/>
-<text x="259.5" y="49.6" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >Puls PPG</text>
+<text x="259.5" y="49.6" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >PPG pulse</text>
 <text x="283.5" y="49.6" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >+ / −</text>
 <text x="301.5" y="49.6" font-size="2.45" text-anchor="start" font-weight="bold" fill="#111" >3V3 / GND</text>
-<text x="321.5" y="49.6" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >alimentare 3,3 V</text>
+<text x="321.5" y="49.6" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >3.3 V supply</text>
 <rect x="258" y="51.6" width="151" height="6.2" rx="0" fill="#fff" stroke="#C8CED6" stroke-width="0.2"/>
 <text x="259.5" y="55.800000000000004" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >AD8232</text>
 <text x="283.5" y="55.800000000000004" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >OUTPUT</text>
 <text x="301.5" y="55.800000000000004" font-size="2.45" text-anchor="start" font-weight="bold" fill="#111" >D35 (GPIO35)</text>
-<text x="321.5" y="55.800000000000004" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >semnal mușchi, ADC1</text>
+<text x="321.5" y="55.800000000000004" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >muscle signal, ADC1</text>
 <rect x="258" y="57.8" width="151" height="6.2" rx="0" fill="#F4F6F8" stroke="#C8CED6" stroke-width="0.2"/>
 <text x="259.5" y="62.0" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >AD8232</text>
 <text x="283.5" y="62.0" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >LO+ / LO−</text>
 <text x="301.5" y="62.0" font-size="2.45" text-anchor="start" font-weight="bold" fill="#111" >D32 / D33</text>
-<text x="321.5" y="62.0" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >detecție electrod desprins</text>
+<text x="321.5" y="62.0" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >electrode-off detection</text>
 <rect x="258" y="64.0" width="151" height="6.2" rx="0" fill="#fff" stroke="#C8CED6" stroke-width="0.2"/>
 <text x="259.5" y="68.2" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >AD8232</text>
 <text x="283.5" y="68.2" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >3.3V / GND</text>
 <text x="301.5" y="68.2" font-size="2.45" text-anchor="start" font-weight="bold" fill="#111" >3V3 / GND</text>
-<text x="321.5" y="68.2" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >alimentare 3,3 V (nu 5 V!)</text>
+<text x="321.5" y="68.2" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >3.3 V supply (not 5 V!)</text>
 <rect x="258" y="70.2" width="151" height="6.2" rx="0" fill="#F4F6F8" stroke="#C8CED6" stroke-width="0.2"/>
 <text x="259.5" y="74.4" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >RC522</text>
 <text x="283.5" y="74.4" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >SDA (SS)</text>
 <text x="301.5" y="74.4" font-size="2.45" text-anchor="start" font-weight="bold" fill="#111" >D5</text>
-<text x="321.5" y="74.4" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >selectare cip SPI</text>
+<text x="321.5" y="74.4" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >SPI chip select</text>
 <rect x="258" y="76.4" width="151" height="6.2" rx="0" fill="#fff" stroke="#C8CED6" stroke-width="0.2"/>
 <text x="259.5" y="80.60000000000001" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >RC522</text>
 <text x="283.5" y="80.60000000000001" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >SCK</text>
 <text x="301.5" y="80.60000000000001" font-size="2.45" text-anchor="start" font-weight="bold" fill="#111" >D18</text>
-<text x="321.5" y="80.60000000000001" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >ceas SPI</text>
+<text x="321.5" y="80.60000000000001" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >SPI clock</text>
 <rect x="258" y="82.6" width="151" height="6.2" rx="0" fill="#F4F6F8" stroke="#C8CED6" stroke-width="0.2"/>
 <text x="259.5" y="86.8" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >RC522</text>
 <text x="283.5" y="86.8" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >MOSI</text>
 <text x="301.5" y="86.8" font-size="2.45" text-anchor="start" font-weight="bold" fill="#111" >D23</text>
-<text x="321.5" y="86.8" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >date ESP32 → RC522</text>
+<text x="321.5" y="86.8" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >data ESP32 → RC522</text>
 <rect x="258" y="88.80000000000001" width="151" height="6.2" rx="0" fill="#fff" stroke="#C8CED6" stroke-width="0.2"/>
 <text x="259.5" y="93.00000000000001" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >RC522</text>
 <text x="283.5" y="93.00000000000001" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >MISO</text>
 <text x="301.5" y="93.00000000000001" font-size="2.45" text-anchor="start" font-weight="bold" fill="#111" >D19</text>
-<text x="321.5" y="93.00000000000001" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >date RC522 → ESP32</text>
+<text x="321.5" y="93.00000000000001" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >data RC522 → ESP32</text>
 <rect x="258" y="95.0" width="151" height="6.2" rx="0" fill="#F4F6F8" stroke="#C8CED6" stroke-width="0.2"/>
 <text x="259.5" y="99.2" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >RC522</text>
 <text x="283.5" y="99.2" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >RST</text>
 <text x="301.5" y="99.2" font-size="2.45" text-anchor="start" font-weight="bold" fill="#111" >D4</text>
-<text x="321.5" y="99.2" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >resetare modul</text>
+<text x="321.5" y="99.2" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >module reset</text>
 <rect x="258" y="101.2" width="151" height="6.2" rx="0" fill="#fff" stroke="#C8CED6" stroke-width="0.2"/>
 <text x="259.5" y="105.4" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >RC522</text>
 <text x="283.5" y="105.4" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >3.3V / GND</text>
 <text x="301.5" y="105.4" font-size="2.45" text-anchor="start" font-weight="bold" fill="#111" >3V3 / GND</text>
-<text x="321.5" y="105.4" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >alimentare 3,3 V</text>
+<text x="321.5" y="105.4" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >3.3 V supply</text>
 <rect x="258" y="107.4" width="151" height="6.2" rx="0" fill="#F4F6F8" stroke="#C8CED6" stroke-width="0.2"/>
-<text x="259.5" y="111.60000000000001" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >Electrozi</text>
-<text x="283.5" y="111.60000000000001" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >jack 3,5 mm</text>
+<text x="259.5" y="111.60000000000001" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >Electrodes</text>
+<text x="283.5" y="111.60000000000001" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >3.5 mm jack</text>
 <text x="301.5" y="111.60000000000001" font-size="2.45" text-anchor="start" font-weight="bold" fill="#111" >—</text>
 <text x="321.5" y="111.60000000000001" font-size="2.45" text-anchor="start" font-weight="normal" fill="#111" >H1 (RA), H2 (LA), GND (RL) → AD8232</text>
-<text x="258" y="122.60000000000001" font-size="3.4" text-anchor="start" font-weight="bold" fill="#111" >NOTE TEHNICE</text>
-<text x="258" y="128.60000000000002" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >1. Toate modulele se alimentează la 3,3 V din pinul 3V3 al ESP32; consum total sub 150 mA.</text>
-<text x="258" y="133.8" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >2. Senzorii analogici folosesc doar ADC1 (GPIO32–39): ADC2 nu funcționează cu WiFi activ.</text>
-<text x="258" y="139.00000000000003" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >3. Pinul D34 s-a dovedit defect pe placa de test; senzorul de puls a fost mutat pe VP (GPIO36).</text>
-<text x="258" y="144.20000000000002" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >4. WiFi și Bluetooth sunt oprite în firmware, pentru mai puțin zgomot pe ADC.</text>
-<text x="258" y="149.40000000000003" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >5. Eșantionare 500 Hz cu medierea a 4 citiri; către laptop se trimit 250 de valori/s.</text>
-<text x="258" y="154.60000000000002" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >6. Cititorul RFID rulează pe nucleul 0 al ESP32; memorează până la 20 de carduri (NVS).</text>
-<text x="258" y="159.8" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >7. Firele de semnal analogic se țin scurte și departe de antena RC522.</text>
-<text x="258" y="165.00000000000003" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >8. Protocol serial: E,&lt;puls&gt;,&lt;emg&gt; · M,&lt;nivel&gt; · B,&lt;bpm&gt;,&lt;ibi&gt; · R,&lt;uid card&gt; · I,&lt;mesaj&gt;.</text>
-<text x="196" y="186" font-size="3.2" text-anchor="start" font-weight="bold" fill="#111" >AMPLASARE ÎN CARCASĂ · vedere de sus · scara 1:2</text>
+<text x="258" y="122.60000000000001" font-size="3.4" text-anchor="start" font-weight="bold" fill="#111" >TECHNICAL NOTES</text>
+<text x="258" y="128.60000000000002" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >1. All modules are powered at 3.3 V from the ESP32's 3V3 pin; total draw below 150 mA.</text>
+<text x="258" y="133.8" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >2. The analog sensors use ADC1 only (GPIO32–39): ADC2 does not work with WiFi on.</text>
+<text x="258" y="139.00000000000003" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >3. Pin D34 turned out to be faulty on the test board; the pulse sensor was moved to VP (GPIO36).</text>
+<text x="258" y="144.20000000000002" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >4. WiFi and Bluetooth are turned off in the firmware, for less ADC noise.</text>
+<text x="258" y="149.40000000000003" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >5. 500 Hz sampling with 4 readings averaged; 250 values/s are sent to the laptop.</text>
+<text x="258" y="154.60000000000002" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >6. The RFID reader runs on core 0 of the ESP32; it stores up to 20 cards (NVS).</text>
+<text x="258" y="159.8" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >7. Keep the analog signal wires short and away from the RC522 antenna.</text>
+<text x="258" y="165.00000000000003" font-size="2.45" text-anchor="start" font-weight="normal" fill="#222" >8. Serial protocol: E,&lt;puls&gt;,&lt;emg&gt; · M,&lt;nivel&gt; · B,&lt;bpm&gt;,&lt;ibi&gt; · R,&lt;uid card&gt; · I,&lt;mesaj&gt;.</text>
+<text x="196" y="186" font-size="3.2" text-anchor="start" font-weight="bold" fill="#111" >CASE LAYOUT · top view · scale 1:2</text>
 <rect x="196.0" y="192.0" width="45.0" height="52.5" rx="1.5" fill="#EEF1F4" stroke="#111" stroke-width="0.5"/>
 <rect x="198.5" y="194.5" width="40.0" height="47.5" rx="0" fill="#fff" stroke="#111" stroke-width="0.3"/>
 <rect x="201.5" y="195.0" width="15.0" height="25.0" rx="0" fill="#2B2F36" stroke="#111" stroke-width="0.3"/>
@@ -301,7 +301,7 @@
 <circle cx="218.5" cy="243.25" r="1.2" fill="#fff" stroke="#111" stroke-width="0.3"/>
 <circle cx="226.0" cy="243.25" r="1.2" fill="#fff" stroke="#111" stroke-width="0.3"/>
 <text x="209.0" y="189.4" font-size="2.0" text-anchor="middle" font-weight="normal" fill="#555" >USB-C</text>
-<text x="227.0" y="189.4" font-size="2.0" text-anchor="middle" font-weight="normal" fill="#555" >PULS</text>
+<text x="227.0" y="189.4" font-size="2.0" text-anchor="middle" font-weight="normal" fill="#555" >PULSE</text>
 <text x="211.0" y="247.7" font-size="2.0" text-anchor="middle" font-weight="normal" fill="#555" >H2</text>
 <text x="218.5" y="247.7" font-size="2.0" text-anchor="middle" font-weight="normal" fill="#555" >H1</text>
 <text x="226.0" y="247.7" font-size="2.0" text-anchor="middle" font-weight="normal" fill="#555" >GND</text>
@@ -315,72 +315,72 @@
 <text x="246.6" y="218.25" font-size="2.2" fill="#333" transform="rotate(90 246.6 218.25)" text-anchor="middle">105 mm</text>
 <text x="255.0" y="196" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >Exterior 90 × 105 × 21 mm</text>
 <text x="255.0" y="201" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >Interior 80 × 95 mm</text>
-<text x="255.0" y="206" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >Pereți 5 mm · bază și capac 3 mm</text>
-<text x="255.0" y="211" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >Capac prins cu 4 șuruburi M3</text>
-<text x="255.0" y="216" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >Față: USB-C, cablu senzor puls</text>
-<text x="255.0" y="221" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >Spate: borne H2 · H1 · GND</text>
-<text x="255.0" y="226" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >Cardul RFID se citește prin capac,</text>
-<text x="255.0" y="231" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >deasupra modulului RC522</text>
-<text x="15" y="208" font-size="3.2" text-anchor="start" font-weight="bold" fill="#111" >SCHEMA BLOC · drumul datelor</text>
+<text x="255.0" y="206" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >Walls 5 mm · base and lid 3 mm</text>
+<text x="255.0" y="211" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >Lid fixed with 4 M3 screws</text>
+<text x="255.0" y="216" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >Front: USB-C, pulse sensor cable</text>
+<text x="255.0" y="221" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >Back: H2 · H1 · GND terminals</text>
+<text x="255.0" y="226" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >The RFID card is read through the lid,</text>
+<text x="255.0" y="231" font-size="2.4" text-anchor="start" font-weight="normal" fill="#222" >above the RC522 module</text>
+<text x="15" y="208" font-size="3.2" text-anchor="start" font-weight="bold" fill="#111" >BLOCK DIAGRAM · data path</text>
 <rect x="15" y="212" width="36" height="16" rx="1.5" fill="#F3ECFA" stroke="#7B2FBE" stroke-width="0.5"/>
-<text x="33.0" y="218.5" font-size="3.0" text-anchor="middle" font-weight="bold" fill="#111" >Senzori</text>
-<text x="33.0" y="223.5" font-size="2.2" text-anchor="middle" font-weight="normal" fill="#555" >puls · mușchi · card</text>
+<text x="33.0" y="218.5" font-size="3.0" text-anchor="middle" font-weight="bold" fill="#111" >Sensors</text>
+<text x="33.0" y="223.5" font-size="2.2" text-anchor="middle" font-weight="normal" fill="#555" >pulse · muscle · card</text>
 <polyline points="52,220 58.5,220" fill="none" stroke="#111" stroke-width="0.5" stroke-linejoin="round"/>
 <polygon points="59,220 57,218.8 57,221.2" fill="#111"/>
 <rect x="60" y="212" width="36" height="16" rx="1.5" fill="#F4F6F8" stroke="#111" stroke-width="0.5"/>
 <text x="78.0" y="218.5" font-size="3.0" text-anchor="middle" font-weight="bold" fill="#111" >ESP32</text>
-<text x="78.0" y="223.5" font-size="2.2" text-anchor="middle" font-weight="normal" fill="#555" >citire 500 Hz, filtrare</text>
+<text x="78.0" y="223.5" font-size="2.2" text-anchor="middle" font-weight="normal" fill="#555" >500 Hz reading, filtering</text>
 <polyline points="97,220 103.5,220" fill="none" stroke="#111" stroke-width="0.5" stroke-linejoin="round"/>
 <polygon points="104,220 102,218.8 102,221.2" fill="#111"/>
 <rect x="105" y="212" width="36" height="16" rx="1.5" fill="#E8F6F1" stroke="#1AA385" stroke-width="0.5"/>
 <text x="123.0" y="218.5" font-size="3.0" text-anchor="middle" font-weight="bold" fill="#111" >Laptop</text>
-<text x="123.0" y="223.5" font-size="2.2" text-anchor="middle" font-weight="normal" fill="#555" >aplicația Python + camera</text>
+<text x="123.0" y="223.5" font-size="2.2" text-anchor="middle" font-weight="normal" fill="#555" >Python app + camera</text>
 <polyline points="142,220 148.5,220" fill="none" stroke="#111" stroke-width="0.5" stroke-linejoin="round"/>
 <polygon points="149,220 147,218.8 147,221.2" fill="#111"/>
 <rect x="150" y="212" width="36" height="16" rx="1.5" fill="#EAF1FB" stroke="#1F5FBF" stroke-width="0.5"/>
-<text x="168.0" y="218.5" font-size="3.0" text-anchor="middle" font-weight="bold" fill="#111" >Rezultate</text>
-<text x="168.0" y="223.5" font-size="2.2" text-anchor="middle" font-weight="normal" fill="#555" >ecran · telefon · PDF</text>
-<text x="55.5" y="232.5" font-size="2.1" text-anchor="middle" font-weight="normal" fill="#666" >fire Dupont</text>
+<text x="168.0" y="218.5" font-size="3.0" text-anchor="middle" font-weight="bold" fill="#111" >Results</text>
+<text x="168.0" y="223.5" font-size="2.2" text-anchor="middle" font-weight="normal" fill="#555" >screen · phone · PDF</text>
+<text x="55.5" y="232.5" font-size="2.1" text-anchor="middle" font-weight="normal" fill="#666" >Dupont wires</text>
 <text x="100.5" y="232.5" font-size="2.1" text-anchor="middle" font-weight="normal" fill="#666" >USB · serial</text>
-<text x="145.5" y="232.5" font-size="2.1" text-anchor="middle" font-weight="normal" fill="#666" >WiFi local / fișier</text>
-<text x="15" y="246" font-size="3.2" text-anchor="start" font-weight="bold" fill="#111" >LEGENDĂ FIRE</text>
+<text x="145.5" y="232.5" font-size="2.1" text-anchor="middle" font-weight="normal" fill="#666" >local WiFi / file</text>
+<text x="15" y="246" font-size="3.2" text-anchor="start" font-weight="bold" fill="#111" >WIRE LEGEND</text>
 <polyline points="15,250 23,250" fill="none" stroke="#D7263D" stroke-width="0.9" stroke-linejoin="round"/>
 <text x="25" y="251" font-size="2.5" text-anchor="start" font-weight="normal" fill="#111" >3,3 V</text>
 <polyline points="55,250 63,250" fill="none" stroke="#111111" stroke-width="0.9" stroke-linejoin="round"/>
-<text x="65" y="251" font-size="2.5" text-anchor="start" font-weight="normal" fill="#111" >GND (masă)</text>
+<text x="65" y="251" font-size="2.5" text-anchor="start" font-weight="normal" fill="#111" >GND (ground)</text>
 <polyline points="95,250 103,250" fill="none" stroke="#7B2FBE" stroke-width="0.9" stroke-linejoin="round"/>
-<text x="105" y="251" font-size="2.5" text-anchor="start" font-weight="normal" fill="#111" >semnal puls</text>
+<text x="105" y="251" font-size="2.5" text-anchor="start" font-weight="normal" fill="#111" >pulse signal</text>
 <polyline points="15,256 23,256" fill="none" stroke="#1D7A4E" stroke-width="0.9" stroke-linejoin="round"/>
-<text x="25" y="257" font-size="2.5" text-anchor="start" font-weight="normal" fill="#111" >semnal mușchi</text>
+<text x="25" y="257" font-size="2.5" text-anchor="start" font-weight="normal" fill="#111" >muscle signal</text>
 <polyline points="55,256 63,256" fill="none" stroke="#2E86DE" stroke-width="0.9" stroke-linejoin="round"/>
-<text x="65" y="257" font-size="2.5" text-anchor="start" font-weight="normal" fill="#111" >detecție electrod</text>
+<text x="65" y="257" font-size="2.5" text-anchor="start" font-weight="normal" fill="#111" >electrode detection</text>
 <polyline points="95,256 103,256" fill="none" stroke="#E67E22" stroke-width="0.9" stroke-linejoin="round"/>
 <text x="105" y="257" font-size="2.5" text-anchor="start" font-weight="normal" fill="#111" >SPI (RFID)</text>
 <circle cx="140" cy="250" r="0.9" fill="#111"/>
-<text x="143" y="251" font-size="2.5" text-anchor="start" font-weight="normal" fill="#111" >conexiune (punct de lipire)</text>
+<text x="143" y="251" font-size="2.5" text-anchor="start" font-weight="normal" fill="#111" >connection (solder point)</text>
 <polygon points="150,254 159,254 161,256 159,258 150,258 150,256" fill="#fff" stroke="#D7263D" stroke-width="0.4"/>
 <text x="154.5" y="257" font-size="2.4" text-anchor="middle" font-weight="bold" fill="#D7263D" >3V3</text>
-<text x="162" y="257" font-size="2.4" text-anchor="start" font-weight="normal" fill="#111" >etichetă de rețea: pinii cu aceeași</text>
-<text x="162" y="260.5" font-size="2.4" text-anchor="start" font-weight="normal" fill="#111" >etichetă sunt conectați între ei</text>
+<text x="162" y="257" font-size="2.4" text-anchor="start" font-weight="normal" fill="#111" >net label: pins with the same</text>
+<text x="162" y="260.5" font-size="2.4" text-anchor="start" font-weight="normal" fill="#111" >label are connected together</text>
 <rect x="258" y="254" width="151" height="35" rx="0" fill="none" stroke="#111" stroke-width="0.6"/>
 <polyline points="258,266 409,266" fill="none" stroke="#111" stroke-width="0.35" stroke-linejoin="round"/>
 <polyline points="258,277.5 409,277.5" fill="none" stroke="#111" stroke-width="0.35" stroke-linejoin="round"/>
 <polyline points="333,266 333,289" fill="none" stroke="#111" stroke-width="0.35" stroke-linejoin="round"/>
 <polyline points="371,266 371,289" fill="none" stroke="#111" stroke-width="0.35" stroke-linejoin="round"/>
 <text x="261" y="259.5" font-size="3.6" text-anchor="start" font-weight="bold" fill="#1AA385" >FIZAKTIV</text>
-<text x="261" y="264" font-size="3.0" text-anchor="start" font-weight="bold" fill="#111" >CoraOne – schema electrică și amplasare</text>
+<text x="261" y="264" font-size="3.0" text-anchor="start" font-weight="bold" fill="#111" >CoraOne – circuit diagram and layout</text>
 <text x="406" y="259.5" font-size="2.6" text-anchor="end" font-weight="normal" fill="#555" >Next-Gen Sports Tech</text>
 <text x="406" y="264" font-size="2.6" text-anchor="end" font-weight="normal" fill="#555" >Târgu Mureș</text>
-<text x="261" y="270.5" font-size="2.0" text-anchor="start" font-weight="normal" fill="#777" >Desenat</text>
+<text x="261" y="270.5" font-size="2.0" text-anchor="start" font-weight="normal" fill="#777" >Drawn by</text>
 <text x="261" y="274.7" font-size="2.6" text-anchor="start" font-weight="bold" fill="#111" >Kiss C. · Florea D. · Dan D. · Covrig A.</text>
-<text x="336" y="270.5" font-size="2.0" text-anchor="start" font-weight="normal" fill="#777" >Data</text>
+<text x="336" y="270.5" font-size="2.0" text-anchor="start" font-weight="normal" fill="#777" >Date</text>
 <text x="336" y="274.7" font-size="2.6" text-anchor="start" font-weight="bold" fill="#111" >05.12.2026</text>
 <text x="374" y="270.5" font-size="2.0" text-anchor="start" font-weight="normal" fill="#777" >Format</text>
 <text x="374" y="274.7" font-size="2.6" text-anchor="start" font-weight="bold" fill="#111" >A3</text>
 <text x="261" y="282.0" font-size="2.0" text-anchor="start" font-weight="normal" fill="#777" >Document</text>
-<text x="261" y="286.2" font-size="2.6" text-anchor="start" font-weight="bold" fill="#111" >CO-HW-001 · schemă de conexiuni</text>
-<text x="336" y="282.0" font-size="2.0" text-anchor="start" font-weight="normal" fill="#777" >Revizia</text>
+<text x="261" y="286.2" font-size="2.6" text-anchor="start" font-weight="bold" fill="#111" >CO-HW-001 · wiring diagram</text>
+<text x="336" y="282.0" font-size="2.0" text-anchor="start" font-weight="normal" fill="#777" >Revision</text>
 <text x="336" y="286.2" font-size="2.6" text-anchor="start" font-weight="bold" fill="#111" >1</text>
-<text x="374" y="282.0" font-size="2.0" text-anchor="start" font-weight="normal" fill="#777" >Foaia</text>
+<text x="374" y="282.0" font-size="2.0" text-anchor="start" font-weight="normal" fill="#777" >Sheet</text>
 <text x="374" y="286.2" font-size="2.6" text-anchor="start" font-weight="bold" fill="#111" >1 / 1</text>
 </svg>

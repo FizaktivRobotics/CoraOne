@@ -1,6 +1,6 @@
 """
-Tot ce tine de camera: MediaPipe Pose (puncte pe corp + silueta),
-scanarea corporala la 360 de grade si numararea flotarilor.
+Everything camera-related: MediaPipe Pose (body points + silhouette),
+the 360-degree body scan and push-up counting.
 """
 import math
 import os
@@ -13,7 +13,7 @@ MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
              "pose_landmarker_full/float16/latest/pose_landmarker_full.task")
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "models", "pose_landmarker_full.task")
 
-# indecsii punctelor MediaPipe
+# MediaPipe landmark indices
 MOUTH_L, MOUTH_R = 9, 10
 L_SH, R_SH, L_EL, R_EL, L_WR, R_WR = 11, 12, 13, 14, 15, 16
 L_HIP, R_HIP, L_KNEE, R_KNEE, L_ANK, R_ANK = 23, 24, 25, 26, 27, 28
@@ -25,13 +25,13 @@ CONNECTIONS = [(11, 12), (11, 13), (13, 15), (12, 14), (14, 16), (11, 23), (12, 
 def ensure_model():
     if not os.path.exists(MODEL_PATH):
         os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
-        print("Descarc modelul MediaPipe Pose (o singura data, ~9 MB)...")
+        print("Downloading the MediaPipe Pose model (only once, ~9 MB)...")
         urllib.request.urlretrieve(MODEL_URL, MODEL_PATH)
     return MODEL_PATH
 
 
 class PoseTracker:
-    """Puncte pe corp (33) + masca siluetei, pentru fiecare cadru."""
+    """Body points (33) + the silhouette mask, for every frame."""
 
     def __init__(self):
         import mediapipe as mp
@@ -48,7 +48,7 @@ class PoseTracker:
         self.last_ts = -1
 
     def process(self, frame_bgr, ts_ms):
-        """Intoarce (puncte (33,4): x, y, z, vizibilitate) si masca (H, W) 0..1 - sau (None, None)."""
+        """Returns (points (33,4): x, y, z, visibility) and the mask (H, W) 0..1 - or (None, None)."""
         ts_ms = max(int(ts_ms), self.last_ts + 1)
         self.last_ts = ts_ms
         rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
@@ -77,7 +77,7 @@ def draw_pose(frame, lms, color=(0, 220, 255)):
 
 
 def draw_mask(frame, mask, color=(255, 170, 0)):
-    """Coloreaza usor silueta, ca sa se vada ce 'scaneaza' programul."""
+    """Lightly colours the silhouette, so you can see what the program is 'scanning'."""
     if mask is None:
         return
     m = cv2.resize(mask, (frame.shape[1], frame.shape[0])) > 0.5
@@ -87,27 +87,28 @@ def draw_mask(frame, mask, color=(255, 170, 0)):
 
 
 def angle(a, b, c):
-    """Unghiul din punctul b (grade), intre b->a si b->c, in planul imaginii."""
+    """The angle at point b (degrees), between b->a and b->c, in the image plane."""
     v1, v2 = a[:2] - b[:2], c[:2] - b[:2]
     cos = np.dot(v1, v2) / (np.linalg.norm(v1) * np.linalg.norm(v2) + 1e-9)
     return float(np.degrees(np.arccos(np.clip(cos, -1, 1))))
 
 
 # ============================================================================
-#  Scanarea corporala la 360 de grade
+#  The 360-degree body scan
 # ============================================================================
 def ellipse_circumference(width, depth):
-    """Circumferinta aproximata dintr-o latime (fata) si o adancime (profil) - Ramanujan."""
+    """Approximate circumference from a width (front) and a depth (profile) - Ramanujan."""
     a, b = width / 2, depth / 2
     return math.pi * (3 * (a + b) - math.sqrt((3 * a + b) * (a + 3 * b)))
 
 
 class BodyScanner:
     """
-    Sportivul sta in picioare, cu bratele usor departate (forma de A), si se
-    roteste incet 360 de grade. Din vederea din fata masuram latimile, din profil
-    adancimile; din amandoua estimam circumferintele (gat, piept, talie, solduri).
-    Scara (pixeli -> cm) vine din inaltimea introdusa de sportiv.
+    The athlete stands with arms slightly apart (A shape) and slowly turns
+    360 degrees. From the front view we measure the widths, from the profile the
+    depths; from both we estimate the circumferences (neck, chest, waist, hips).
+    The scale (pixels -> cm) comes from the height entered by the athlete.
+    Data keys: gat = neck, piept = chest, talie = waist, solduri = hips.
     """
 
     LEVELS = ("gat", "piept", "talie", "solduri")
@@ -120,7 +121,7 @@ class BodyScanner:
 
     @staticmethod
     def _run_width(row, cx):
-        """Latimea bucatii continue de silueta care contine centrul corpului (fara brate)."""
+        """Width of the continuous silhouette segment that contains the body centre (without arms)."""
         on = np.flatnonzero(row)
         if len(on) == 0:
             return None
@@ -189,7 +190,7 @@ class BodyScanner:
         side = [f for f in self.frames if f["span"] <= 0.45 * spans.max()]
         if len(front) < 3:
             return None
-        scale = height_cm / float(np.median([f["pix_height"] for f in front]))   # cm pe pixel
+        scale = height_cm / float(np.median([f["pix_height"] for f in front]))   # cm per pixel
 
         out = {"scara_cm_pe_px": scale, "profil_vazut": len(side) >= 3}
         for lvl in self.LEVELS:
@@ -198,7 +199,7 @@ class BodyScanner:
             if not fw:
                 continue
             width_cm = float(np.median(fw)) * scale
-            # fara profil, folosim un raport tipic adancime/latime
+            # without a profile view, use a typical depth/width ratio
             depth_cm = float(np.median(sd)) * scale if sd else width_cm * 0.72
             out[f"{lvl}_latime_cm"] = width_cm
             out[f"{lvl}_adancime_cm"] = depth_cm
@@ -215,13 +216,14 @@ class BodyScanner:
 
 
 # ============================================================================
-#  Exercitiu: flotari (filmate din profil)
+#  Exercise: push-ups (filmed from the side)
 # ============================================================================
 class PushupCounter:
     """
-    Flotari filmate din profil. Pentru fiecare repetare masuram si TEMPOUL:
-      coborare (excentric) -> jos (pauza) -> urcare (concentric) -> sus (pauza)
-    Cotul: sus > 150 de grade; o repetare e completa daca trece sub 110.
+    Push-ups filmed from the side. For each repetition we also measure the TEMPO:
+      coborare = down (eccentric) -> jos = bottom (pause) -> urcare = up (concentric)
+      -> sus = top (pause)
+    Elbow: top > 150 degrees; a repetition is complete if it goes below 110.
     """
 
     TOP, DOWN_REQ = 150, 110
@@ -234,7 +236,7 @@ class PushupCounter:
         self.partial = 0
         self.last_end = None
         self.feedback = ""
-        self.level = 0.0     # 0 = sus, 1 = jos (folosit de simulator si de bara de pe ecran)
+        self.level = 0.0     # 0 = top, 1 = bottom (used by the simulator and the on-screen bar)
 
     def update(self, lms, t):
         if lms is None:
@@ -244,26 +246,26 @@ class PushupCounter:
         sh, el, wr, hip, ank = ((L_SH, L_EL, L_WR, L_HIP, L_ANK) if left >= right
                                 else (R_SH, R_EL, R_WR, R_HIP, R_ANK))
         if max(left, right) < 0.5:
-            self.feedback = "Intoarce-te cu lateralul spre camera"
+            self.feedback = "Turn your side towards the camera"
             return
         elbow = angle(lms[sh], lms[el], lms[wr])
-        body = angle(lms[sh], lms[hip], lms[ank])      # 180 = corp drept
+        body = angle(lms[sh], lms[hip], lms[ank])      # 180 = straight body
         self.level = float(np.clip((160 - elbow) / 70, 0, 1))
 
         if self.state == "top":
-            if elbow < self.TOP:                        # a inceput coborarea
+            if elbow < self.TOP:                        # the descent has started
                 self.state = "move"
                 self.frames = [(t, elbow, body)]
                 self.reached = elbow < self.DOWN_REQ
         else:
             self.frames.append((t, elbow, body))
             self.reached |= elbow < self.DOWN_REQ
-            if elbow > self.TOP:                        # a revenit sus
+            if elbow > self.TOP:                        # back at the top
                 if self.reached:
                     self._finish_rep(t)
                 else:
                     self.partial += 1
-                    self.feedback = "Repetare incompleta: coboara pana la ~90 de grade"
+                    self.feedback = "Incomplete repetition: go down to ~90 degrees"
                 self.state = "top"
                 self.last_end = t
 
@@ -272,7 +274,7 @@ class PushupCounter:
         el = np.array([f[1] for f in self.frames])
         bd = np.array([f[2] for f in self.frames])
         e_min = float(el.min())
-        bottom = np.flatnonzero(el <= e_min + 10)      # zona de jos: in 10 grade de minim
+        bottom = np.flatnonzero(el <= e_min + 10)      # bottom zone: within 10 degrees of the minimum
         b0, b1 = ts[bottom[0]], ts[bottom[-1]]
         rep = {
             "cot_min": e_min,
@@ -285,13 +287,13 @@ class PushupCounter:
         }
         self.reps.append(rep)
         if rep["corp_min"] < 160:
-            self.feedback = "Tine corpul drept (soldurile cad)"
+            self.feedback = "Keep your body straight (hips are sagging)"
         elif rep["cot_min"] > 95:
-            self.feedback = "Coboara mai jos"
+            self.feedback = "Go lower"
         elif rep["coborare"] < 0.8:
-            self.feedback = "Coboara mai controlat"
+            self.feedback = "Lower yourself with more control"
         else:
-            self.feedback = "Bine!"
+            self.feedback = "Good!"
 
     def summary(self):
         if not self.reps:
@@ -311,9 +313,9 @@ class PushupCounter:
                 "urcare": float(a("urcare").mean()),
                 "sus": float(sus.mean()) if len(sus) else None,
                 "durata_medie": float(dur.mean()),
-                # cat de constant e ritmul: abaterea / media duratelor (0 = perfect constant)
+                # how steady the rhythm is: deviation / mean of the durations (0 = perfectly steady)
                 "cv": float(dur.std() / dur.mean()) if len(dur) > 1 else 0.0,
-                # oboseala in tempo: ultimele repetari fata de primele (1 = la fel de repezi)
+                # tempo fatigue: the last repetitions compared with the first (1 = just as fast)
                 "incetinire": float(dur[-half:].mean() / dur[:half].mean()) if len(dur) > 1 else 1.0,
                 "per_repetare": self.reps,
             },
@@ -321,10 +323,10 @@ class PushupCounter:
 
 
 # ============================================================================
-#  Date false pentru --no-camera (ca aplicatia sa poata fi testata fara camera)
+#  Fake data for --no-camera (so the app can be tested without a camera)
 # ============================================================================
 class FakeCamera:
-    """Deseneaza o silueta simpla si intoarce puncte + masca, ca MediaPipe."""
+    """Draws a simple silhouette and returns points + mask, like MediaPipe."""
 
     W, H = 640, 480
 
@@ -348,12 +350,12 @@ class FakeCamera:
         return img, lms, mask
 
     def _scan(self, dt):
-        th = 2 * math.pi * dt / 14.0                 # o rotatie in 14 s
+        th = 2 * math.pi * dt / 14.0                 # one turn in 14 s
         c, s = abs(math.cos(th)), abs(math.sin(th))
         mask = np.zeros((self.H, self.W), np.float32)
-        px = 400 / 178                               # persoana de 178 cm = 400 px
+        px = 400 / 178                               # a 178 cm person = 400 px
         cx, y0 = 320, 40
-        dims = {  # (latime, adancime) in cm, la inaltimea data in cm de la crestet
+        dims = {  # (width, depth) in cm, at the given height in cm from the top of the head
             12: (17, 19), 24: (12, 12), 38: (36, 24), 68: (30, 21), 88: (35, 25), 105: (15, 15),
             140: (11, 11), 176: (10, 22),
         }
@@ -362,7 +364,7 @@ class FakeCamera:
             hcm = (row - y0) / px
             wd = [np.interp(hcm, keys, [dims[k][i] for k in keys]) for i in (0, 1)]
             half = 0.5 * px * math.hypot(wd[0] * c, wd[1] * s)
-            if hcm > 92:                              # picioarele: doua bucati
+            if hcm > 92:                              # the legs: two pieces
                 gap = 4 * px * c
                 mask[row, int(cx - gap - half / 2):int(cx - gap + half / 2)] = 1
                 mask[row, int(cx + gap - half / 2):int(cx + gap + half / 2)] = 1
@@ -379,9 +381,9 @@ class FakeCamera:
         return lms, mask
 
     def _pushup(self, dt):
-        ph = 2 * math.pi * (dt / 2.0 - 0.04 * dt * dt / 4.0)          # se incetineste usor
-        e = 165 - 85 * (1 - math.cos(ph)) / 2                           # unghiul cotului
-        # bratul si antebratul de aceeasi lungime L; cotul pus astfel incat unghiul sa fie e
+        ph = 2 * math.pi * (dt / 2.0 - 0.04 * dt * dt / 4.0)          # slows down slightly
+        e = 165 - 85 * (1 - math.cos(ph)) / 2                           # the elbow angle
+        # upper arm and forearm of the same length L; the elbow placed so the angle is e
         L, h = 0.13, math.radians(e / 2)
         wr = (0.36, 0.80)
         sh = (0.36, 0.80 - 2 * L * math.sin(h))

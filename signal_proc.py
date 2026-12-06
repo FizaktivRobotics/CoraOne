@@ -1,24 +1,24 @@
 """
-Procesarea semnalelor:
-  - senzorul cardiac (puls optic): puls, HRV, recuperarea pulsului
-  - AD8232 pus pe muschi (EMG): activarea muschiului si oboseala
+Signal processing:
+  - the heart sensor (optical pulse): heart rate, HRV, heart rate recovery
+  - AD8232 placed on the muscle (EMG): muscle activation and fatigue
 """
 import numpy as np
 from scipy.signal import butter, filtfilt, find_peaks
 
 from sensors import FS
 
-# Puls optic: tinem doar 0.5-5 Hz (30-300 BPM), restul e zgomot sau deriva
+# Optical pulse: keep only 0.5-5 Hz (30-300 BPM), the rest is noise or drift
 _B_PULSE, _A_PULSE = butter(2, [0.5, 5], btype="band", fs=FS)
-# EMG: AD8232 lasa sa treaca semnal pana la ~40 Hz. Taiem sub 15 Hz ca sa scapam
-# de miscarea electrozilor (artefacte lente) si pastram activitatea musculara.
+# EMG: the AD8232 passes signal up to ~40 Hz. We cut below 15 Hz to get rid of
+# electrode movement (slow artefacts) and keep the muscle activity.
 _B_EMG_HP, _A_EMG_HP = butter(3, 15, btype="high", fs=FS)
-# anvelopa: dupa redresare, netezim sub 3 Hz
+# envelope: after rectification, smooth below 3 Hz
 _B_ENV, _A_ENV = butter(2, 3, btype="low", fs=FS)
 
 
 def _fill_gaps(x, max_missing=0.2):
-    """Completeaza golurile (electrod desprins). Daca lipseste prea mult, renuntam."""
+    """Fills the gaps (electrode detached). If too much is missing, give up."""
     x = np.asarray(x, dtype=float)
     bad = np.isnan(x)
     if len(x) == 0 or bad.mean() > max_missing:
@@ -29,7 +29,7 @@ def _fill_gaps(x, max_missing=0.2):
     return x
 
 
-# ---------------------------------------------------------------- PULS
+# ---------------------------------------------------------------- PULSE
 def clean_pulse(x):
     x = np.asarray(x, dtype=float)
     if len(x) < FS * 3:
@@ -38,18 +38,18 @@ def clean_pulse(x):
 
 
 def pulse_metrics(raw):
-    """Puls (BPM), HRV (RMSSD in ms) si cat de neregulat e ritmul."""
+    """Heart rate (BPM), HRV (RMSSD in ms) and how irregular the rhythm is."""
     sig = clean_pulse(raw)
-    if sig is None or np.std(sig) < 3:          # semnal plat: senzorul nu atinge pielea
+    if sig is None or np.std(sig) < 3:          # flat signal: the sensor is not touching the skin
         return None
     span = np.percentile(sig, 98) - np.percentile(sig, 2)
     peaks, _ = find_peaks(sig, distance=int(0.33 * FS), prominence=0.4 * span)
-    ibi = np.diff(peaks) / FS                   # timpul dintre batai, in secunde
+    ibi = np.diff(peaks) / FS                   # the time between beats, in seconds
     ibi = ibi[(ibi > 0.33) & (ibi < 2.0)]
     if len(ibi) < 3:
         return None
     med = np.median(ibi)
-    ok = ibi[np.abs(ibi - med) < 0.3 * med]     # scoatem batai detectate gresit
+    ok = ibi[np.abs(ibi - med) < 0.3 * med]     # remove wrongly detected beats
     if len(ok) < 3:
         ok = ibi
     return {
@@ -70,8 +70,8 @@ def live_bpm(raw):
 
 def heart_rate_recovery(recovery_raw):
     """
-    Pulsul imediat dupa efort (primele 8 s de pauza, cand senzorul sta nemiscat)
-    minus pulsul dupa ~30 s. Cu cat scade mai mult, cu atat mai buna e conditia.
+    The heart rate right after exercise (the first 8 s of rest, when the sensor is still)
+    minus the heart rate after ~30 s. The more it drops, the better the fitness.
     """
     if len(recovery_raw) < FS * 16:
         return None, None, None
@@ -82,9 +82,9 @@ def heart_rate_recovery(recovery_raw):
     return start["bpm"] - end["bpm"], start["bpm"], end["bpm"]
 
 
-# ---------------------------------------------------------------- EMG (AD8232 pe muschi)
+# ---------------------------------------------------------------- EMG (AD8232 on the muscle)
 def emg_envelope(raw):
-    """Filtru trece-sus -> redresare -> netezire = cat de tare lucreaza muschiul."""
+    """High-pass filter -> rectification -> smoothing = how hard the muscle is working."""
     x = _fill_gaps(raw)
     if x is None or len(x) < FS * 2:
         return None
@@ -93,7 +93,7 @@ def emg_envelope(raw):
 
 
 def emg_live_level(raw):
-    """Nivelul de activare din ultima jumatate de secunda (pentru bara de pe ecran)."""
+    """The activation level over the last half second (for the on-screen bar)."""
     x = np.asarray(raw, dtype=float)
     x = x[~np.isnan(x)]
     if len(x) < FS:
@@ -104,10 +104,10 @@ def emg_live_level(raw):
 
 def emg_metrics(effort_raw, rest_raw):
     """
-    Activarea musculara la fiecare repetare (flotare) si indicele de oboseala.
-    Indicele = activarea la ultimele repetari / activarea la primele.
-    La acelasi efort, un muschi obosit are nevoie de mai multa activare,
-    deci un indice mult peste 1 inseamna oboseala.
+    Muscle activation on each repetition (push-up) and the fatigue index.
+    Index = activation on the last repetitions / activation on the first ones.
+    For the same effort, a tired muscle needs more activation,
+    so an index well above 1 means fatigue.
     """
     env = emg_envelope(effort_raw)
     if env is None:
@@ -116,7 +116,7 @@ def emg_metrics(effort_raw, rest_raw):
     baseline = float(np.median(rest_env)) if rest_env is not None else float(np.percentile(env, 5))
     env = env - baseline
     span = np.percentile(env, 99) - np.percentile(env, 5)
-    if span < 5:  # aproape nicio activare: electrozii probabil nu sunt pusi bine
+    if span < 5:  # almost no activation: the electrodes are probably not placed well
         return {"ok": False}
     peaks, _ = find_peaks(env, distance=int(0.8 * FS), prominence=0.35 * span)
     if len(peaks) < 3:
@@ -127,7 +127,7 @@ def emg_metrics(effort_raw, rest_raw):
         "ok": True,
         "reps_emg": int(len(peaks)),
         "activation": float(np.mean(heights)),
-        # cat de puternica e contractia fata de repaus
+        # how strong the contraction is compared with rest
         "activation_vs_rest": float(np.mean(heights) / max(baseline, 1e-6)),
         "fatigue_index": float(np.mean(heights[-third:]) / max(np.mean(heights[:third]), 1e-6)),
         "envelope": env,

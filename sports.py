@@ -1,56 +1,56 @@
 """
-Profilurile sporturilor: ce conteaza in fiecare sport si ce recomandari primeste
-sportivul. Pragurile sunt orientative, pentru un prototip; ajustati-le cu un antrenor.
+Sport profiles: what matters in each sport and which recommendations the athlete
+receives. The thresholds are indicative, for a prototype; adjust them with a coach.
 
-Fiecare zona primeste un scor 0-100 din masuratori. Pentru sportul ales, zonele
-se ordoneaza dupa (100 - scor) x importanta in acel sport: primele sunt cele
-unde sportivul are cel mai mult de castigat.
+Each area gets a 0-100 score from the measurements. For the chosen sport, the areas
+are ranked by (100 - score) x importance in that sport: the first ones are where
+the athlete has the most to gain.
 """
 import numpy as np
 
 AREAS = {
-    "compozitie": "Compoziție corporală",
-    "cardio": "Condiție cardio",
-    "recuperare": "Recuperare (HRV)",
-    "forta_sus": "Forța trunchiului superior",
-    "forta_jos": "Forța și mobilitatea picioarelor",
-    "stabilitate": "Stabilitate și simetrie",
-    "rezistenta": "Rezistență musculară",
+    "compozitie": "Body composition",
+    "cardio": "Cardio fitness",
+    "recuperare": "Recovery (HRV)",
+    "forta_sus": "Upper body strength",
+    "forta_jos": "Leg strength and mobility",
+    "stabilitate": "Stability and symmetry",
+    "rezistenta": "Muscular endurance",
 }
 
-# importanta fiecarei zone (1-5) + intervalul orientativ de body fat (barbati, femei)
+# importance of each area (1-5) + indicative body fat range (men, women)
 SPORTS = {
-    "Fotbal": {"bf": ((8, 14), (14, 22)), "imp": dict(compozitie=3, cardio=5, recuperare=4, forta_sus=2, forta_jos=5, stabilitate=5, rezistenta=4)},
-    "Baschet": {"bf": ((8, 14), (16, 24)), "imp": dict(compozitie=3, cardio=4, recuperare=4, forta_sus=3, forta_jos=5, stabilitate=5, rezistenta=3)},
-    "Alergare de fond / maraton": {"bf": ((5, 12), (12, 20)), "imp": dict(compozitie=4, cardio=5, recuperare=5, forta_sus=1, forta_jos=3, stabilitate=4, rezistenta=4)},
-    "Sprint / atletism": {"bf": ((6, 12), (12, 20)), "imp": dict(compozitie=4, cardio=3, recuperare=3, forta_sus=2, forta_jos=5, stabilitate=4, rezistenta=2)},
-    "Înot": {"bf": ((9, 15), (14, 24)), "imp": dict(compozitie=2, cardio=5, recuperare=4, forta_sus=5, forta_jos=3, stabilitate=4, rezistenta=4)},
-    "Box / arte marțiale": {"bf": ((7, 14), (14, 22)), "imp": dict(compozitie=4, cardio=5, recuperare=4, forta_sus=5, forta_jos=3, stabilitate=4, rezistenta=5)},
-    "Ciclism": {"bf": ((6, 13), (12, 20)), "imp": dict(compozitie=4, cardio=5, recuperare=5, forta_sus=1, forta_jos=4, stabilitate=3, rezistenta=5)},
-    "Tenis": {"bf": ((8, 15), (15, 24)), "imp": dict(compozitie=3, cardio=4, recuperare=4, forta_sus=3, forta_jos=4, stabilitate=5, rezistenta=3)},
-    "Volei": {"bf": ((9, 15), (15, 24)), "imp": dict(compozitie=3, cardio=3, recuperare=3, forta_sus=4, forta_jos=5, stabilitate=4, rezistenta=3)},
-    "Sală / forță": {"bf": ((8, 16), (16, 24)), "imp": dict(compozitie=3, cardio=2, recuperare=4, forta_sus=5, forta_jos=5, stabilitate=5, rezistenta=3)},
+    "Football": {"bf": ((8, 14), (14, 22)), "imp": dict(compozitie=3, cardio=5, recuperare=4, forta_sus=2, forta_jos=5, stabilitate=5, rezistenta=4)},
+    "Basketball": {"bf": ((8, 14), (16, 24)), "imp": dict(compozitie=3, cardio=4, recuperare=4, forta_sus=3, forta_jos=5, stabilitate=5, rezistenta=3)},
+    "Distance running / marathon": {"bf": ((5, 12), (12, 20)), "imp": dict(compozitie=4, cardio=5, recuperare=5, forta_sus=1, forta_jos=3, stabilitate=4, rezistenta=4)},
+    "Sprint / athletics": {"bf": ((6, 12), (12, 20)), "imp": dict(compozitie=4, cardio=3, recuperare=3, forta_sus=2, forta_jos=5, stabilitate=4, rezistenta=2)},
+    "Swimming": {"bf": ((9, 15), (14, 24)), "imp": dict(compozitie=2, cardio=5, recuperare=4, forta_sus=5, forta_jos=3, stabilitate=4, rezistenta=4)},
+    "Boxing / martial arts": {"bf": ((7, 14), (14, 22)), "imp": dict(compozitie=4, cardio=5, recuperare=4, forta_sus=5, forta_jos=3, stabilitate=4, rezistenta=5)},
+    "Cycling": {"bf": ((6, 13), (12, 20)), "imp": dict(compozitie=4, cardio=5, recuperare=5, forta_sus=1, forta_jos=4, stabilitate=3, rezistenta=5)},
+    "Tennis": {"bf": ((8, 15), (15, 24)), "imp": dict(compozitie=3, cardio=4, recuperare=4, forta_sus=3, forta_jos=4, stabilitate=5, rezistenta=3)},
+    "Volleyball": {"bf": ((9, 15), (15, 24)), "imp": dict(compozitie=3, cardio=3, recuperare=3, forta_sus=4, forta_jos=5, stabilitate=4, rezistenta=3)},
+    "Gym / strength": {"bf": ((8, 16), (16, 24)), "imp": dict(compozitie=3, cardio=2, recuperare=4, forta_sus=5, forta_jos=5, stabilitate=5, rezistenta=3)},
 }
 
 TIPS = {
-    "compozitie": "Ajustează alimentația împreună cu un antrenor sau nutriționist; urmărește talia, nu doar greutatea.",
-    "cardio": "Adaugă 2–3 antrenamente aerobe pe săptămână, în ritm în care poți vorbi (zona 2), 30–45 de minute.",
-    "recuperare": "Prioritizează somnul (7–9 ore) și pune zile ușoare după cele grele; HRV-ul scăzut arată oboseală.",
-    "forta_sus": "Lucrează flotările cu corpul drept, coborâre completă și urcare fermă; adaugă exerciții de spate (tracțiuni, ramat).",
-    "forta_jos": "Genuflexiuni mai adânci, controlate; adaugă fandări și exerciții pentru mobilitatea gleznei și șoldului.",
-    "stabilitate": "Exerciții pentru fesieri și trunchi (plank, pod, fandări laterale); genunchii pe linia vârfurilor.",
-    "rezistenta": "Seturi mai lungi la intensitate moderată și pauze scurte, ca mușchii să obosească mai greu.",
+    "compozitie": "Adjust your diet together with a coach or nutritionist; track your waist, not just your weight.",
+    "cardio": "Add 2–3 aerobic sessions per week, at a pace where you can still talk (zone 2), 30–45 minutes each.",
+    "recuperare": "Prioritise sleep (7–9 hours) and schedule easy days after hard ones; a low HRV signals fatigue.",
+    "forta_sus": "Do push-ups with a straight body, full descent and a firm push up; add back exercises (pull-ups, rows).",
+    "forta_jos": "Deeper, controlled squats; add lunges and ankle and hip mobility exercises.",
+    "stabilitate": "Glute and core exercises (plank, bridge, side lunges); keep your knees in line with your toes.",
+    "rezistenta": "Longer sets at moderate intensity with short rests, so your muscles tire more slowly.",
 }
 
 SPECIFIC = {
-    "Fotbal": {"stabilitate": "Genunchii care intră spre interior cresc riscul de accidentări de ligamente, frecvente în fotbal: lucrează fesierii și aterizările pe un picior."},
-    "Baschet": {"forta_jos": "Pentru sărituri mai înalte: genuflexiuni complete și sărituri pliometrice, cu aterizare controlată."},
-    "Alergare de fond / maraton": {"cardio": "Crește volumul treptat (cel mult cu 10% pe săptămână), cu majoritatea kilometrilor în ritm ușor."},
-    "Înot": {"forta_sus": "Umerii și spatele duc înotul: tracțiuni, ramat și exerciții cu banda elastică pentru rotatori."},
-    "Box / arte marțiale": {"rezistenta": "Runde de 2–3 minute la sac sau coardă, cu pauze scurte, imită efortul din meci."},
-    "Ciclism": {"stabilitate": "Trunchiul stabil transmite forța în pedale: plank și exerciții anti-rotație."},
-    "Tenis": {"stabilitate": "Tenisul e asimetric: compensează cu exerciții pe partea nedominantă."},
-    "Sală / forță": {"forta_jos": "Adâncimea la genuflexiune contează: lucrează mobilitatea înainte să crești greutatea."},
+    "Football": {"stabilitate": "Knees caving inwards raise the risk of ligament injuries, which are common in football: work on your glutes and single-leg landings."},
+    "Basketball": {"forta_jos": "For higher jumps: full squats and plyometric jumps, with controlled landings."},
+    "Distance running / marathon": {"cardio": "Increase volume gradually (at most 10% per week), with most kilometres at an easy pace."},
+    "Swimming": {"forta_sus": "Shoulders and back drive swimming: pull-ups, rows and resistance-band exercises for the rotator cuff."},
+    "Boxing / martial arts": {"rezistenta": "2–3 minute rounds on the bag or with a jump rope, with short rests, mimic the effort of a bout."},
+    "Cycling": {"stabilitate": "A stable core transfers power to the pedals: planks and anti-rotation exercises."},
+    "Tennis": {"stabilitate": "Tennis is asymmetric: compensate with exercises for your non-dominant side."},
+    "Gym / strength": {"forta_jos": "Squat depth matters: work on mobility before you add weight."},
 }
 
 
@@ -66,12 +66,12 @@ def avg(vals):
 
 
 def area_scores(r, sport, sex):
-    """r = toate rezultatele masurate. Intoarce scorul 0-100 pe fiecare zona."""
+    """r = all measured results. Returns the 0-100 score for each area."""
     s = {}
     bf = (r.get("body_fat") or {}).get("procent")
     if bf is not None:
         lo, hi = SPORTS[sport]["bf"][0 if sex == "M" else 1]
-        dist = max(lo - bf, bf - hi, 0)          # cat de departe e de intervalul sportului
+        dist = max(lo - bf, bf - hi, 0)          # how far it is from the sport's range
         s["compozitie"] = lin(dist, 10, 0)
     else:
         s["compozitie"] = None
@@ -81,7 +81,7 @@ def area_scores(r, sport, sex):
     t = p.get("tempo") or {}
     s["forta_sus"] = avg([lin(p.get("repetari"), 0, 5), lin(p.get("cot_min_mediu"), 120, 85),
                           lin(t.get("urcare"), 2.5, 1.0)]) if p else None
-    # fara genuflexiuni in test: zona picioarelor nu se masoara (apare "—")
+    # no squats in the test: the legs area is not measured (shown as "—")
     s["forta_jos"] = None
     sc = r.get("scanare") or {}
     s["stabilitate"] = avg([

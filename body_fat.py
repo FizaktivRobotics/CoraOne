@@ -1,10 +1,10 @@
 """
-Estimarea procentului de grasime corporala (body fat). Este DOAR O APROXIMARE.
+Estimation of the body fat percentage. It is ONLY AN APPROXIMATION.
 
-Folosim doua metode si facem media lor:
-  1. Metoda US Navy: inaltime + circumferinta gatului + taliei (+ soldurilor la femei).
-     Circumferintele vin din ce introduce sportivul sau, daca lipsesc, din scanare.
-  2. Formula Deurenberg: dupa BMI (inaltime + greutate), varsta si sex.
+We use two methods and average them:
+  1. US Navy method: height + neck and waist circumference (+ hips for women).
+     The circumferences come from what the athlete enters or, if missing, from the scan.
+  2. Deurenberg formula: from BMI (height + weight), age and sex.
 """
 import math
 
@@ -29,10 +29,10 @@ def deurenberg(sex, age, height_cm, weight_kg):
     return 1.20 * bmi + 0.23 * age - 10.8 * (1 if sex == "M" else 0) - 5.4
 
 
-# Categorii orientative (dupa tabelele folosite des in fitness)
+# Indicative categories (from tables commonly used in fitness)
 CATEGORIES = {
-    "M": [(6, "foarte scazut"), (14, "atletic"), (18, "fitness"), (25, "mediu"), (100, "ridicat")],
-    "F": [(14, "foarte scazut"), (21, "atletic"), (25, "fitness"), (32, "mediu"), (100, "ridicat")],
+    "M": [(6, "very low"), (14, "athletic"), (18, "fitness"), (25, "average"), (100, "high")],
+    "F": [(14, "very low"), (21, "athletic"), (25, "fitness"), (32, "average"), (100, "high")],
 }
 
 
@@ -40,20 +40,20 @@ def category(sex, bf):
     for limit, name in CATEGORIES.get(sex, CATEGORIES["M"]):
         if bf < limit:
             return name
-    return "ridicat"
+    return "high"
 
 
 def estimate(profile, scan):
     """
-    profile: datele introduse (sex, varsta, inaltime, greutate, talie, gat, solduri)
-    scan: rezultatul scanarii (circumferinte estimate) sau None
+    profile: the entered data (sex, age, height, weight, waist, neck, hips)
+    scan: the scan result (estimated circumferences) or None
     """
     sex, h = profile.get("sex", "M"), profile.get("inaltime")
     scan = scan or {}
     waist = profile.get("talie") or scan.get("talie_circ_cm")
     neck = profile.get("gat") or scan.get("gat_circ_cm")
     hip = profile.get("solduri") or scan.get("solduri_circ_cm")
-    src = "introduse" if profile.get("talie") and profile.get("gat") else "din scanare"
+    src = "entered" if profile.get("talie") and profile.get("gat") else "from scan"
 
     values = {}
     if h and waist and neck and waist > neck:
@@ -62,14 +62,14 @@ def estimate(profile, scan):
             values[f"US Navy ({src})"] = v
     v = deurenberg(sex, profile.get("varsta"), h, profile.get("greutate"))
     if v is not None and 2 < v < 60:
-        values["după BMI (Deurenberg)"] = v
+        values["from BMI (Deurenberg)"] = v
     if not values:
         return None
     final = sum(values.values()) / len(values)
     lo, hi = min(values.values()), max(values.values())
     return {
         "procent": final,
-        "interval": (min(lo, final - 3), max(hi, final + 3)),   # +-3% e eroarea tipica
+        "interval": (min(lo, final - 3), max(hi, final + 3)),   # +-3% is the typical error
         "metode": values,
         "categorie": category(sex, final),
         "bmi": (profile["greutate"] / (h / 100) ** 2) if profile.get("greutate") and h else None,

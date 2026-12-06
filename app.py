@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
 """
-Readiness Station - aplicatia desktop.
+CoraOne - the desktop application.
 
-Fluxul:
-  1. Sportivul isi apropie cardul RFID (RC522) -> se incarca / se creeaza profilul
-  2. Completeaza datele: sex, varsta, inaltime, greutate, (talie, gat, solduri), antrenamente
-  3. Scanare corporala: se roteste 360 de grade in fata camerei
-  4. INAINTE de antrenament: puls in repaus, R-R, HRV
-  5. IN TIMPUL antrenamentului: 5 flotari (camera: tehnica si tempo; AD8232: muschiul)
-  6. DUPA antrenament: recuperarea pulsului
-  7. Rezultatele: stanga datele; dreapta tab-urile Sport, Evolutie (fata de evaluarea
-     anterioara de pe acelasi card), Nutritie (mentinere / deficit / surplus) si Tempo
+The flow:
+  1. The athlete holds their RFID card (RC522) to the reader -> the profile is loaded / created
+  2. They fill in their data: sex, age, height, weight, (waist, neck, hips), training sessions
+  3. Body scan: they turn 360 degrees in front of the camera
+  4. BEFORE training: resting heart rate, R-R, HRV
+  5. DURING training: 5 push-ups (camera: technique and tempo; AD8232: the muscle)
+  6. AFTER training: heart rate recovery
+  7. The results: data on the left; on the right the Sport, Progress (compared with the
+     previous assessment on the same card), Nutrition (maintenance / deficit / surplus)
+     and Tempo tabs
 
-Rulare:
-  python app.py --port COM3          cu ESP32 si senzorii
-  python app.py --demo               senzori simulati, cu camera
-  python app.py --demo --no-camera   fara senzori si fara camera
-Optiuni: --quick (pasi mai scurti), --camera 1 (alta camera)
+Running:
+  python app.py --port COM3          with the ESP32 and the sensors
+  python app.py --demo               simulated sensors, with the camera
+  python app.py --demo --no-camera   no sensors and no camera
+Options: --quick (shorter steps), --camera 1 (another camera)
+
+Note: the data keys (e.g. "puls_repaus", "flotari", "nume") are kept in Romanian so that
+the athlete data saved by earlier versions keeps working.
 """
 import argparse
 import os
@@ -48,7 +52,7 @@ from ai_coach import explain
 from sensors import FS, SensorHub, start_serial, start_simulator
 
 # ============================================================================
-#  Aspect
+#  Look and feel
 # ============================================================================
 ACCENT, GOOD, WARN, BAD = "#3dd9b3", "#3dd9b3", "#f5a524", "#ef5b5b"
 STYLE = f"""
@@ -97,7 +101,7 @@ def fmt(v, unit="", d=0):
 
 
 class Sparkline(QWidget):
-    """Grafic mic, live, pentru unda de puls sau intervalele R-R."""
+    """A small live chart, for the pulse wave or the R-R intervals."""
 
     def __init__(self, color=ACCENT, dots=False):
         super().__init__()
@@ -130,7 +134,7 @@ class Sparkline(QWidget):
 
 
 class QrWidget(QWidget):
-    """Codul QR pentru aplicatia de telefon (desenat direct, fara imagini)."""
+    """The QR code for the phone app (drawn directly, no images)."""
 
     def __init__(self, text, size=170):
         super().__init__()
@@ -180,31 +184,31 @@ def card(title, value="—", sub="", big=True):
 
 
 # ============================================================================
-#  Pasii testului
+#  The test steps
 # ============================================================================
 def make_steps(quick):
     q = lambda normal, fast: fast if quick else normal
     return [
-        {"key": "scan", "title": "Scanare corporală 360°",
-         "instr": "Stai în picioare la 2–3 m de cameră, cu brațele ușor depărtate (formă de A). "
-                  "Când pornește, rotește-te încet, pe loc, o tură completă.",
+        {"key": "scan", "title": "360° body scan",
+         "instr": "Stand 2–3 m from the camera, with your arms slightly apart (A shape). "
+                  "When it starts, turn slowly on the spot, one full turn.",
          "dur": q(8, 4), "cam": "scan"},
-        {"key": "pre", "title": "ÎNAINTE de antrenament · puls în repaus",
-         "instr": "Așază-te pe scaun, nemișcat. Senzorul de puls pe deget sau pe ureche. "
-                  "Electrozii AD8232 pe triceps (spatele brațului). Respiră normal.",
+        {"key": "pre", "title": "BEFORE training · resting heart rate",
+         "instr": "Sit still on the chair. Pulse sensor on your finger or ear. "
+                  "AD8232 electrodes on the triceps (back of the arm). Breathe normally.",
          "dur": q(15, 10), "cam": "idle"},
-        {"key": "pushups", "title": "ÎN TIMPUL antrenamentului · 5 flotări",
-         "instr": "Așază-te cu lateralul spre cameră, tot corpul în cadru. Fă 5 flotări în ritmul tău "
-                  "obișnuit: corpul drept, coborâre completă. Programul măsoară și tempoul.",
+        {"key": "pushups", "title": "DURING training · 5 push-ups",
+         "instr": "Position yourself side-on to the camera, whole body in frame. Do 5 push-ups at your "
+                  "usual pace: straight body, full descent. The program also measures your tempo.",
          "reps": 5, "dur": q(30, 15), "cam": "pushups"},
-        {"key": "post", "title": "DUPĂ antrenament · recuperare",
-         "instr": "Așază-te imediat pe scaun, nemișcat, cu senzorul de puls pus. "
-                  "Măsurăm cât de repede scade pulsul în primele 30 de secunde.",
+        {"key": "post", "title": "AFTER training · recovery",
+         "instr": "Sit down on the chair straight away and stay still, with the pulse sensor on. "
+                  "We measure how fast your heart rate drops in the first 30 seconds.",
          "dur": q(30, 18), "cam": "idle"},
     ]
 
 # ============================================================================
-#  Ecranul 1: cardul RFID
+#  Screen 1: the RFID card
 # ============================================================================
 class CardPage(QWidget):
     def __init__(self, app_win):
@@ -212,12 +216,12 @@ class CardPage(QWidget):
         self.w = app_win
         lay = QVBoxLayout(self)
         lay.addStretch(2)
-        t = QLabel("READINESS STATION", objectName="title", alignment=Qt.AlignCenter)
-        s = QLabel("Scanare corporală · inimă · mușchi · recomandări pentru sportul tău",
+        t = QLabel("CORAONE", objectName="title", alignment=Qt.AlignCenter)
+        s = QLabel("Body scan · heart · muscle · recommendations for your sport",
                    objectName="muted", alignment=Qt.AlignCenter)
         icon = QLabel("◉", alignment=Qt.AlignCenter)
         icon.setStyleSheet(f"font-size: 90px; color: {ACCENT};")
-        self.msg = QLabel("Apropie cardul de cititor", objectName="h2", alignment=Qt.AlignCenter)
+        self.msg = QLabel("Hold your card to the reader", objectName="h2", alignment=Qt.AlignCenter)
         self.status = QLabel("", objectName="muted", alignment=Qt.AlignCenter)
         for wdg in (t, s, icon, self.msg, self.status):
             lay.addWidget(wdg)
@@ -226,8 +230,8 @@ class CardPage(QWidget):
             row.addStretch()
             qr = QrWidget(app_win.web.url)
             row.addWidget(qr)
-            info = QLabel(f"APLICAȚIA DE TELEFON\nScanează codul QR sau deschide:\n{app_win.web.url}\n\n"
-                          "Telefonul trebuie să fie în aceeași rețea WiFi cu laptopul.",
+            info = QLabel(f"PHONE APP\nScan the QR code or open:\n{app_win.web.url}\n\n"
+                          "The phone must be on the same WiFi network as the laptop.",
                           objectName="muted")
             info.setTextInteractionFlags(Qt.TextSelectableByMouse)
             row.addSpacing(16)
@@ -236,7 +240,7 @@ class CardPage(QWidget):
             lay.addSpacing(24)
             lay.addLayout(row)
         if app_win.args.demo:
-            b = QPushButton("Simulează un card (demo)", objectName="ghost")
+            b = QPushButton("Simulate a card (demo)", objectName="ghost")
             b.clicked.connect(lambda: app_win.on_card("DEMO0001"))
             row = QHBoxLayout()
             row.addStretch(); row.addWidget(b); row.addStretch()
@@ -246,7 +250,7 @@ class CardPage(QWidget):
 
 
 # ============================================================================
-#  Ecranul 2: profilul sportivului
+#  Screen 2: the athlete profile
 # ============================================================================
 class ProfilePage(QWidget):
     def __init__(self, app_win):
@@ -260,32 +264,32 @@ class ProfilePage(QWidget):
         lay.setContentsMargins(32, 28, 32, 28)
         self.hello = QLabel("", objectName="h2")
         lay.addWidget(self.hello)
-        lay.addWidget(QLabel("Datele tale ajută la estimarea compoziției corporale. "
-                             "Câmpurile opționale (talie, gât, șolduri) fac estimarea mai precisă; "
-                             "dacă le lași goale, le estimează scanarea.", objectName="muted", wordWrap=True))
+        lay.addWidget(QLabel("Your data helps estimate your body composition. "
+                             "The optional fields (waist, neck, hips) make the estimate more accurate; "
+                             "if you leave them empty, the scan estimates them.", objectName="muted", wordWrap=True))
         form = QFormLayout()
         form.setSpacing(12)
         self.name = QLineEdit()
-        self.sex = QComboBox(); self.sex.addItems(["Masculin", "Feminin"])
-        self.age = QSpinBox(); self.age.setRange(8, 90); self.age.setSuffix(" ani")
+        self.sex = QComboBox(); self.sex.addItems(["Male", "Female"])
+        self.age = QSpinBox(); self.age.setRange(8, 90); self.age.setSuffix(" years")
         self.height = QSpinBox(); self.height.setRange(100, 230); self.height.setSuffix(" cm")
         self.weight = QDoubleSpinBox(); self.weight.setRange(0, 200); self.weight.setDecimals(1)
-        self.weight.setSuffix(" kg"); self.weight.setSpecialValueText("— (opțional)")
+        self.weight.setSuffix(" kg"); self.weight.setSpecialValueText("— (optional)")
         self.waist, self.neck, self.hip = (self._opt() for _ in range(3))
         self.sport = QComboBox(); self.sport.addItems(list(sports.SPORTS))
-        self.sessions = QSpinBox(); self.sessions.setRange(0, 14); self.sessions.setSuffix(" pe săptămână")
-        for label, wdg in [("Nume", self.name), ("Sex", self.sex), ("Vârstă", self.age),
-                           ("Înălțime", self.height), ("Greutate", self.weight),
-                           ("Talie (la buric)", self.waist), ("Gât", self.neck),
-                           ("Șolduri (cel mai lat loc)", self.hip), ("Sportul practicat", self.sport),
-                           ("Antrenamente", self.sessions)]:
+        self.sessions = QSpinBox(); self.sessions.setRange(0, 14); self.sessions.setSuffix(" per week")
+        for label, wdg in [("Name", self.name), ("Sex", self.sex), ("Age", self.age),
+                           ("Height", self.height), ("Weight", self.weight),
+                           ("Waist (at the navel)", self.waist), ("Neck", self.neck),
+                           ("Hips (widest point)", self.hip), ("Your sport", self.sport),
+                           ("Training sessions", self.sessions)]:
             form.addRow(QLabel(label, objectName="muted"), wdg)
         lay.addLayout(form)
         self.err = QLabel("", objectName="warn")
         lay.addWidget(self.err)
         row = QHBoxLayout()
-        back = QPushButton("Înapoi", objectName="ghost"); back.clicked.connect(app_win.reset)
-        go = QPushButton("Continuă la scanare  →"); go.clicked.connect(self.submit)
+        back = QPushButton("Back", objectName="ghost"); back.clicked.connect(app_win.reset)
+        go = QPushButton("Continue to the scan  →"); go.clicked.connect(self.submit)
         row.addWidget(back); row.addStretch(); row.addWidget(go)
         lay.addLayout(row)
         outer.addWidget(box)
@@ -294,12 +298,12 @@ class ProfilePage(QWidget):
     @staticmethod
     def _opt():
         s = QDoubleSpinBox(); s.setRange(0, 200); s.setDecimals(1); s.setSuffix(" cm")
-        s.setSpecialValueText("— (opțional)")
+        s.setSpecialValueText("— (optional)")
         return s
 
     def load(self, uid, p):
         p = p or {}
-        self.hello.setText(f"Bine ai revenit, {p['nume']}!" if p.get("nume") else "Card nou: creează-ți profilul")
+        self.hello.setText(f"Welcome back, {p['nume']}!" if p.get("nume") else "New card: create your profile")
         self.name.setText(p.get("nume", ""))
         self.sex.setCurrentIndex(1 if p.get("sex") == "F" else 0)
         self.age.setValue(p.get("varsta", 18)); self.height.setValue(p.get("inaltime", 175))
@@ -313,7 +317,7 @@ class ProfilePage(QWidget):
 
     def submit(self):
         if not self.name.text().strip():
-            self.err.setText("Completează numele.")
+            self.err.setText("Please enter your name.")
             return
         nz = lambda v: v or None
         p = {"nume": self.name.text().strip(), "sex": "F" if self.sex.currentIndex() else "M",
@@ -324,7 +328,7 @@ class ProfilePage(QWidget):
 
 
 # ============================================================================
-#  Ecranul 3: testul (camera + date live)
+#  Screen 3: the test (camera + live data)
 # ============================================================================
 class TestPage(QWidget):
     def __init__(self, app_win):
@@ -346,18 +350,18 @@ class TestPage(QWidget):
         self.step_title = QLabel("", objectName="h2")
         self.instr = QLabel("", wordWrap=True)
         self.progress = QProgressBar(); self.progress.setRange(0, 1000)
-        self.start_btn = QPushButton("Pornește pasul  (Space)")
+        self.start_btn = QPushButton("Start the step  (Space)")
         self.start_btn.clicked.connect(app_win.start_step)
         self.coverage = QLabel("", objectName="muted")
         for wdg in (self.step_no, self.step_title, self.instr, self.progress, self.start_btn, self.coverage):
             s.addWidget(wdg)
         s.addSpacing(16)
-        s.addWidget(QLabel("PULS", objectName="cardTitle"))
+        s.addWidget(QLabel("HEART RATE", objectName="cardTitle"))
         self.bpm = QLabel("— BPM", objectName="big")
         s.addWidget(self.bpm)
         self.wave = Sparkline("#ef5b7a")
         s.addWidget(self.wave)
-        s.addWidget(QLabel("ACTIVARE MUSCULARĂ (AD8232)", objectName="cardTitle"))
+        s.addWidget(QLabel("MUSCLE ACTIVATION (AD8232)", objectName="cardTitle"))
         self.emg = QProgressBar(); self.emg.setRange(0, 100)
         s.addWidget(self.emg)
         s.addSpacing(8)
@@ -389,22 +393,22 @@ class TestPage(QWidget):
                                 unda=[round(float(v), 1) for v in clean[::10]] if clean is not None else [])
         warns = []
         if hub.error:
-            warns.append(f"Eroare port serial: {hub.error}")
+            warns.append(f"Serial port error: {hub.error}")
         if hub.lead_off:
-            warns.append("Electrod AD8232 desprins: verifică electrozii.")
+            warns.append("AD8232 electrode detached: check the electrodes.")
         if bpm is None and len(pulse) > FS * 6:
-            warns.append("Nu detectez pulsul: senzorul bine pe deget sau ureche, nemișcat.")
+            warns.append("No pulse detected: keep the sensor firmly on your finger or ear, and stay still.")
         self.warn.setText("\n".join(warns))
 
 
 # ============================================================================
-#  Ecranul 4: rezultatele, impartite in doua
+#  Screen 4: the results, split in two
 # ============================================================================
 class ResultsPage(QWidget):
-    ai_ready = Signal(str, str, str)   # sport, text, sursa
+    ai_ready = Signal(str, str, str)   # sport, text, source
 
-    VERDICT = {"progres": (GOOD, "▲ progres"), "regres": (BAD, "▼ regres"),
-               "stabil": ("#8a97ab", "● stabil"), "schimbare": ("#8a97ab", "◆ schimbare")}
+    VERDICT = {"progres": (GOOD, "▲ improved"), "regres": (BAD, "▼ declined"),
+               "stabil": ("#8a97ab", "● stable"), "schimbare": ("#8a97ab", "◆ changed")}
 
     def __init__(self, app_win):
         super().__init__()
@@ -414,27 +418,27 @@ class ResultsPage(QWidget):
         top = QHBoxLayout()
         self.title = QLabel("", objectName="h2")
         self.saved = QLabel("", objectName="muted")
-        new = QPushButton("Sesiune nouă", objectName="ghost"); new.clicked.connect(app_win.reset)
-        pdf = QPushButton("⬇  Descarcă raportul PDF"); pdf.clicked.connect(app_win.download_report)
+        new = QPushButton("New session", objectName="ghost"); new.clicked.connect(app_win.reset)
+        pdf = QPushButton("⬇  Download the PDF report"); pdf.clicked.connect(app_win.download_report)
         top.addWidget(self.title); top.addSpacing(16); top.addWidget(self.saved); top.addStretch()
         top.addWidget(pdf); top.addSpacing(8); top.addWidget(new)
         root.addLayout(top)
 
         split = QHBoxLayout()
-        # ---------------- stanga: datele
+        # ---------------- left: the data
         left = QFrame(objectName="panel")
         lv = QVBoxLayout(left); lv.setContentsMargins(20, 16, 20, 16)
-        lv.addWidget(QLabel("DATELE TALE · ÎNAINTE, ÎN TIMPUL ȘI DUPĂ ANTRENAMENT", objectName="cardTitle"))
+        lv.addWidget(QLabel("YOUR DATA · BEFORE, DURING AND AFTER TRAINING", objectName="cardTitle"))
         scroll = QScrollArea(); scroll.setWidgetResizable(True)
         self.left_body = QWidget(); self.grid = QGridLayout(self.left_body); self.grid.setSpacing(12)
         scroll.setWidget(self.left_body)
         lv.addWidget(scroll)
 
-        # ---------------- dreapta: tab-uri
+        # ---------------- right: tabs
         right = QFrame(objectName="panel")
         rv = QVBoxLayout(right); rv.setContentsMargins(20, 16, 20, 16)
         row = QHBoxLayout()
-        row.addWidget(QLabel("SPORTUL TĂU", objectName="cardTitle"))
+        row.addWidget(QLabel("YOUR SPORT", objectName="cardTitle"))
         self.sport = QComboBox(); self.sport.addItems(list(sports.SPORTS))
         self.sport.currentTextChanged.connect(self.update_sport)
         row.addWidget(self.sport, 1)
@@ -442,45 +446,45 @@ class ResultsPage(QWidget):
         self.tabs = QTabWidget()
         rv.addWidget(self.tabs, 1)
 
-        # tab Sport
+        # Sport tab
         t1 = QWidget(); v1 = QVBoxLayout(t1); v1.setContentsMargins(0, 12, 0, 0)
         fit_row = QHBoxLayout()
         self.fit = QLabel("—", objectName="huge")
         fit_row.addWidget(self.fit)
-        fit_row.addWidget(QLabel("potrivire cu cerințele sportului\n(din 100)", objectName="muted"))
+        fit_row.addWidget(QLabel("fit with the demands of the sport\n(out of 100)", objectName="muted"))
         fit_row.addStretch()
         v1.addLayout(fit_row)
         self.areas = QVBoxLayout()
         v1.addLayout(self.areas)
-        v1.addWidget(QLabel("UNDE SĂ TE ÎMBUNĂTĂȚEȘTI", objectName="cardTitle"))
+        v1.addWidget(QLabel("WHERE TO IMPROVE", objectName="cardTitle"))
         self.text = QTextBrowser()
         v1.addWidget(self.text, 1)
         self.src = QLabel("", objectName="muted")
         v1.addWidget(self.src)
         self.tabs.addTab(t1, "Sport")
 
-        # tab Evolutie
+        # Progress tab
         t2 = QWidget(); v2 = QVBoxLayout(t2); v2.setContentsMargins(0, 12, 0, 0)
         self.evo_head = QLabel("", objectName="h2", wordWrap=True)
         self.evo_sub = QLabel("", objectName="muted", wordWrap=True)
-        self.evo_table = self._table(["Valoare", "Data trecută", "Acum", "Diferență", "Verdict"])
+        self.evo_table = self._table(["Value", "Last time", "Now", "Difference", "Verdict"])
         v2.addWidget(self.evo_head); v2.addWidget(self.evo_sub); v2.addWidget(self.evo_table, 1)
-        self.tabs.addTab(t2, "Evoluție")
+        self.tabs.addTab(t2, "Progress")
 
-        # tab Nutritie
+        # Nutrition tab
         t3 = QWidget(); v3 = QVBoxLayout(t3); v3.setContentsMargins(0, 12, 0, 0)
         self.kcal = QLabel("—", objectName="huge")
         self.kcal_sub = QLabel("", objectName="muted", wordWrap=True)
         self.nutri = QTextBrowser()
         v3.addWidget(self.kcal); v3.addWidget(self.kcal_sub); v3.addWidget(self.nutri, 1)
-        self.tabs.addTab(t3, "Nutriție")
+        self.tabs.addTab(t3, "Nutrition")
 
-        # tab Tempo
+        # Tempo tab
         t4 = QWidget(); v4 = QVBoxLayout(t4); v4.setContentsMargins(0, 12, 0, 0)
         self.tempo_big = QLabel("—", objectName="huge")
-        self.tempo_sub = QLabel("coborâre – jos – urcare – sus (secunde) · țintă pentru control: 2 – 0 – 1 – 0",
+        self.tempo_sub = QLabel("down – bottom – up – top (seconds) · target for control: 2 – 0 – 1 – 0",
                                 objectName="muted", wordWrap=True)
-        self.tempo_table = self._table(["Repetarea", "Coborâre", "Jos", "Urcare", "Sus", "Total"])
+        self.tempo_table = self._table(["Repetition", "Down", "Bottom", "Up", "Top", "Total"])
         self.tempo_table.setMaximumHeight(220)
         self.tempo_text = QTextBrowser()
         v4.addWidget(self.tempo_big); v4.addWidget(self.tempo_sub)
@@ -514,10 +518,10 @@ class ResultsPage(QWidget):
             f = it.font(); f.setBold(True); it.setFont(f)
         return it
 
-    # ---------------- stanga
+    # ---------------- left
     def show_results(self, results, profile, prev):
         self.r, self.profile, self.prev = results, profile, prev
-        self.title.setText(f"Rezultate · {profile['nume']}")
+        self.title.setText(f"Results · {profile['nume']}")
         while self.grid.count():
             item = self.grid.takeAt(0)
             if item.widget():
@@ -528,45 +532,45 @@ class ResultsPage(QWidget):
         pf, emg = r.get("flotari") or {}, r.get("emg") or {}
         t = pf.get("tempo") or {}
 
-        rr_card = card("Înainte · intervale R-R", fmt(r.get("rr_mediu"), " ms"),
+        rr_card = card("Before · R-R intervals", fmt(r.get("rr_mediu"), " ms"),
                        f"HRV (RMSSD): {fmt(r.get('hrv'), ' ms')}")
         spark = Sparkline(ACCENT, dots=True); spark.set_data(r.get("rr_ms", [])[-40:])
         rr_card.layout().addWidget(spark)
         bf_sub = ""
         if bf:
             lo, hi = bf["interval"]
-            bf_sub = (f"interval probabil {lo:.0f}–{hi:.0f}% · {bf['categorie']}\n"
+            bf_sub = (f"likely range {lo:.0f}–{hi:.0f}% · {bf['categorie']}\n"
                       + " · ".join(f"{k}: {v:.1f}%" for k, v in bf["metode"].items())
-                      + "\nEstimare aproximativă, nu măsurătoare medicală.")
+                      + "\nA rough estimate, not a medical measurement.")
         cards = [
-            card("Înainte · puls în repaus", fmt(r.get("puls_repaus"), " BPM")),
+            card("Before · resting heart rate", fmt(r.get("puls_repaus"), " BPM")),
             rr_card,
-            card("În timpul · flotări", f"{pf.get('repetari', 0)} / 5",
-                 f"incomplete: {pf.get('partiale', 0)} · cot jos {fmt(pf.get('cot_min_mediu'), '°')} (ideal ≤ 90°)"
-                 f" · corp {fmt(pf.get('corp_drept_min'), '°')} (ideal ≥ 165°)"),
-            card("În timpul · tempo", tempo.notation(t) if t else "—",
-                 (f"coborâre – jos – urcare – sus (s) · scor {fmt(r.get('tempo_scor'))}/100 · "
-                  f"variația ritmului {t['cv'] * 100:.0f}%") if t else "nu s-au analizat repetări"),
-            card("În timpul · mușchi (AD8232)",
+            card("During · push-ups", f"{pf.get('repetari', 0)} / 5",
+                 f"incomplete: {pf.get('partiale', 0)} · elbow at bottom {fmt(pf.get('cot_min_mediu'), '°')} (ideal ≤ 90°)"
+                 f" · body {fmt(pf.get('corp_drept_min'), '°')} (ideal ≥ 165°)"),
+            card("During · tempo", tempo.notation(t) if t else "—",
+                 (f"down – bottom – up – top (s) · score {fmt(r.get('tempo_scor'))}/100 · "
+                  f"rhythm variation {t['cv'] * 100:.0f}%") if t else "no repetitions analysed"),
+            card("During · muscle (AD8232)",
                  fmt(emg.get("activation_vs_rest"), "×", 1) if emg.get("ok") else "—",
-                 f"activare față de repaus · oboseală {fmt(emg.get('fatigue_index'), '', 2)} (1 = fără oboseală)"
-                 if emg.get("ok") else "semnal insuficient: verifică electrozii"),
-            card("După · recuperare", ("−" + fmt(r.get("scadere_puls"), " BPM")) if r.get("scadere_puls") else "—",
-                 f"imediat după {fmt(r.get('puls_dupa_efort'), ' BPM')} → la final {fmt(r.get('puls_final'), ' BPM')}"
-                 f" · HRV după {fmt(r.get('hrv_dupa'), ' ms')} (înainte {fmt(r.get('hrv'), ' ms')})"),
-            card("Body fat (estimat)", fmt(bf.get("procent"), " %", 1), bf_sub),
-            card("Circumferințe (scanare)",
-                 f"gât {fmt(sc.get('gat_circ_cm'), ' cm')}  ·  piept {fmt(sc.get('piept_circ_cm'), ' cm')}\n"
-                 f"talie {fmt(sc.get('talie_circ_cm'), ' cm')}  ·  șolduri {fmt(sc.get('solduri_circ_cm'), ' cm')}",
-                 "estimate din lățime (față) și adâncime (profil)"
-                 + ("" if sc.get("profil_vazut", True) else " · profilul nu s-a văzut, adâncimea e aproximată"),
+                 f"activation compared with rest · fatigue {fmt(emg.get('fatigue_index'), '', 2)} (1 = no fatigue)"
+                 if emg.get("ok") else "insufficient signal: check the electrodes"),
+            card("After · recovery", ("−" + fmt(r.get("scadere_puls"), " BPM")) if r.get("scadere_puls") else "—",
+                 f"right after {fmt(r.get('puls_dupa_efort'), ' BPM')} → at the end {fmt(r.get('puls_final'), ' BPM')}"
+                 f" · HRV after {fmt(r.get('hrv_dupa'), ' ms')} (before {fmt(r.get('hrv'), ' ms')})"),
+            card("Body fat (estimated)", fmt(bf.get("procent"), " %", 1), bf_sub),
+            card("Circumferences (scan)",
+                 f"neck {fmt(sc.get('gat_circ_cm'), ' cm')}  ·  chest {fmt(sc.get('piept_circ_cm'), ' cm')}\n"
+                 f"waist {fmt(sc.get('talie_circ_cm'), ' cm')}  ·  hips {fmt(sc.get('solduri_circ_cm'), ' cm')}",
+                 "estimated from width (front) and depth (profile)"
+                 + ("" if sc.get("profil_vazut", True) else " · the profile was not seen, the depth is approximated"),
                  big=False),
-            card("Postură și proporții",
-                 f"umeri {fmt(sc.get('umeri_latime_cm'), ' cm')} · umeri/șolduri {fmt(sc.get('raport_umeri_solduri'), '', 2)}\n"
-                 f"înclinare umeri {fmt(sc.get('inclinare_umeri_grade'), '°', 1)} · bazin {fmt(sc.get('inclinare_bazin_grade'), '°', 1)}",
-                 f"talie / înălțime: {fmt(sc.get('talie_pe_inaltime'), '', 2)}", big=False),
+            card("Posture and proportions",
+                 f"shoulders {fmt(sc.get('umeri_latime_cm'), ' cm')} · shoulders/hips {fmt(sc.get('raport_umeri_solduri'), '', 2)}\n"
+                 f"shoulder tilt {fmt(sc.get('inclinare_umeri_grade'), '°', 1)} · pelvis {fmt(sc.get('inclinare_bazin_grade'), '°', 1)}",
+                 f"waist / height: {fmt(sc.get('talie_pe_inaltime'), '', 2)}", big=False),
         ]
-        cards[3].value.setStyleSheet("font-size: 24px; font-weight: 700;")   # notatia tempo, pe un rand
+        cards[3].value.setStyleSheet("font-size: 24px; font-weight: 700;")   # the tempo notation, on one line
         for i, c in enumerate(cards):
             self.grid.addWidget(c, i // 2, i % 2)
         self.grid.setRowStretch(len(cards) // 2 + 1, 1)
@@ -577,7 +581,7 @@ class ResultsPage(QWidget):
         self.tabs.setCurrentIndex(0)
         self.update_sport(self.sport.currentText())
 
-    # ---------------- dreapta
+    # ---------------- right
     def update_sport(self, sport):
         if not self.r:
             return
@@ -590,7 +594,7 @@ class ResultsPage(QWidget):
         self._show_nutrition(bf_range)
         self._show_tempo(sport)
         self.last = {"sport": sport, "recs": recs}
-        self.text.setMarkdown(f"*Se pregătește explicația pentru {sport.lower()}...*")
+        self.text.setMarkdown(f"*Preparing the explanation for {sport.lower()}...*")
         self.src.setText("")
         threading.Thread(target=self._ai_worker, args=(sport, recs), daemon=True).start()
 
@@ -605,7 +609,7 @@ class ResultsPage(QWidget):
                         w.deleteLater()
         for name, val in recs["scoruri"].items():
             if val is None:
-                continue                      # zona nu a fost masurata in acest test
+                continue                      # the area was not measured in this test
             row = QHBoxLayout()
             lab = QLabel(name); lab.setFixedWidth(240)
             bar = QProgressBar(); bar.setRange(0, 100); bar.setValue(int(val))
@@ -624,15 +628,15 @@ class ResultsPage(QWidget):
         t = self.evo_table
         t.setRowCount(0)
         if not self.prev:
-            self.evo_head.setText("Prima evaluare pe acest card")
-            self.evo_sub.setText("Rezultatele de azi s-au salvat. La următoarea evaluare vei vedea aici "
-                                 "progresul sau regresul pentru fiecare valoare.")
+            self.evo_head.setText("First assessment on this card")
+            self.evo_sub.setText("Today's results have been saved. At your next assessment you will see here "
+                                 "whether each value improved or declined.")
             return
         when = (cmp["data"] or "").replace("T", " ")
         p, rg, st = cmp["progres"], cmp["regres"], cmp["stabil"]
-        self.evo_head.setText(f"{p} progrese · {rg} regrese · {st} stabile")
-        self.evo_sub.setText(f"Față de evaluarea din {when}. Diferențele mici sunt considerate „stabil”, "
-                             "pentru că măsurătorile au o marjă de eroare.")
+        self.evo_head.setText(f"{p} improved · {rg} declined · {st} stable")
+        self.evo_sub.setText(f"Compared with the assessment on {when}. Small differences count as “stable”, "
+                             "because the measurements have a margin of error.")
         for row in cmp["rows"]:
             i = t.rowCount(); t.insertRow(i)
             d, u = row["zecimale"], row["unitate"]
@@ -652,24 +656,24 @@ class ResultsPage(QWidget):
         if not plan["ok"]:
             self.kcal.setText("—"); self.kcal_sub.setText(plan["motiv"]); self.nutri.setMarkdown("")
             return
-        goal = {"deficit": "deficit caloric", "surplus": "surplus caloric", "mentinere": "menținere"}[plan["obiectiv"]]
+        goal = {"deficit": "calorie deficit", "surplus": "calorie surplus", "mentinere": "maintenance"}[plan["obiectiv"]]
         diff = plan["diferenta"]
-        self.kcal.setText(f"{plan['kcal']} kcal/zi")
-        self.kcal_sub.setText(f"Recomandare: {goal}"
-                              + (f" ({'+' if diff > 0 else '−'}{abs(diff)} kcal față de menținere)" if diff else ""))
+        self.kcal.setText(f"{plan['kcal']} kcal/day")
+        self.kcal_sub.setText(f"Recommendation: {goal}"
+                              + (f" ({'+' if diff > 0 else '−'}{abs(diff)} kcal compared with maintenance)" if diff else ""))
         lo_p, hi_p = plan["proteine_g"]
         md = "\n\n".join(plan["motive"]) + f"""
 
-| | kcal / zi |
+| | kcal / day |
 |---|---|
-| Metabolism bazal (în repaus) | {plan['bmr']} |
-| Necesar de menținere ({plan['activitate']}) | {plan['tdee']} |
-| **Ținta recomandată** | **{plan['kcal']}** |
+| Basal metabolic rate (at rest) | {plan['bmr']} |
+| Maintenance needs ({plan['activitate']}) | {plan['tdee']} |
+| **Recommended target** | **{plan['kcal']}** |
 
-**Proteine, orientativ pentru sportivi:** {lo_p}–{hi_p} g pe zi (1.4–2.0 g pe kg corp).
+**Protein, indicative for athletes:** {lo_p}–{hi_p} g per day (1.4–2.0 g per kg of body weight).
 
-*Estimări pentru prototip: metabolismul cu formula Mifflin-St Jeor, iar body fat-ul din scanare
-poate greși cu câteva procente. Pentru un plan de alimentație, discută cu un nutriționist.*"""
+*Prototype estimates: metabolism with the Mifflin-St Jeor formula, and body fat from the scan
+can be off by a few percent. For a meal plan, talk to a nutritionist.*"""
         self.nutri.setMarkdown(md)
 
     def _show_tempo(self, sport):
@@ -689,12 +693,12 @@ poate greși cu câteva procente. Pentru un plan de alimentație, discută cu un
                 tb.setItem(i, col, self._cell(val, bold=(col == 5)))
         tips = tempo.suggestions(t, sport)
         self.tempo_text.setMarkdown(
-            f"**Scor tempo: {fmt(self.r.get('tempo_scor'))}/100** · variația ritmului {t['cv'] * 100:.0f}% · "
-            f"ultimele repetări față de primele: ×{t['incetinire']:.2f}\n\n"
+            f"**Tempo score: {fmt(self.r.get('tempo_scor'))}/100** · rhythm variation {t['cv'] * 100:.0f}% · "
+            f"last repetitions compared with the first: ×{t['incetinire']:.2f}\n\n"
             + "\n".join(f"- {x}" for x in tips))
 
     def export_summary(self, ai_text=None):
-        """Rezultatul complet, in forma pentru aplicatia de telefon (doar tipuri JSON)."""
+        """The full result, in the format for the phone app (JSON types only)."""
         r = self.r
         num = lambda v: None if v is None else round(float(v), 2)
         pf = r.get("flotari") or {}
@@ -750,23 +754,23 @@ poate greși cu câteva procente. Pentru un plan de alimentație, discută cu un
     def _on_ai(self, sport, text, src):
         if sport == self.sport.currentText():
             self.text.setMarkdown(text)
-            self.src.setText(f"Explicație: {src}")
-            # trimitem explicatia si aplicatiei de telefon (doar pentru sportul din profil)
+            self.src.setText(f"Explanation: {src}")
+            # also send the explanation to the phone app (only for the sport in the profile)
             if sport == self.profile.get("sport") and self.w.uid:
                 self.w.save_latest(text)
 
 
 # ============================================================================
-#  Fereastra principala: leaga ecranele, camera si senzorii
+#  The main window: connects the screens, the camera and the sensors
 # ============================================================================
 class MainWindow(QMainWindow):
     def __init__(self, args):
         super().__init__()
         self.args = args
-        self.setWindowTitle("Readiness Station")
+        self.setWindowTitle("CoraOne")
         self.resize(1400, 860)
         self.live_vals = {}
-        self.live_cache = {"pagina": "start"}   # starea pentru telefon, actualizata din firul principal
+        self.live_cache = {"pagina": "start"}   # the state for the phone, updated from the main thread
         self.web = None
         if not args.no_server:
             self.web = StationServer(lambda: dict(self.live_cache), args.web_port)
@@ -801,10 +805,10 @@ class MainWindow(QMainWindow):
             self.test_page.update_live(self.hub)
         try:
             self.live_cache = self.live_state()
-        except AttributeError:          # la pornire, inainte sa existe toate ecranele
+        except AttributeError:          # at startup, before all the screens exist
             pass
 
-    # ---------- starea live pentru telefon (calculata in firul principal, citita de server)
+    # ---------- the live state for the phone (computed in the main thread, read by the server)
     def live_state(self):
         page = self.pages.currentWidget()
         name = {self.card_page: "start", self.profile_page: "profil",
@@ -822,33 +826,33 @@ class MainWindow(QMainWindow):
                       **self.live_vals)
         return st
 
-    # ---------- navigare
+    # ---------- navigation
     def reset(self):
         self.running, self.step_i = False, 0
         self.hub.sim_effort = self.hub.sim_muscle = 0.0
         self.pages.setCurrentWidget(self.card_page)
 
     def update_card_status(self):
-        """Pe ecranul de start: arata daca aplicatia primeste date de la ESP32."""
+        """On the start screen: shows whether the app is receiving data from the ESP32."""
         st = self.card_page.status
         if self.args.demo:
-            st.setText("Mod demo: senzori simulați, cititorul RFID nu e folosit")
+            st.setText("Demo mode: simulated sensors, the RFID reader is not used")
             return
         n = self.hub.index()
         if self.hub.error:
-            st.setText(f"✗ Eroare port serial: {self.hub.error}")
+            st.setText(f"✗ Serial port error: {self.hub.error}")
             st.setStyleSheet(f"color: {BAD};")
         elif n == 0 and self.hub.raw_lines > 0:
-            st.setText(f"⚠ Primesc date, dar nu în formatul aplicației: „{self.hub.last_raw[:40]}”. "
-                       "Pe ESP32 urcați programul final cu MOD_PLOTTER false.")
+            st.setText(f"⚠ Receiving data, but not in the app's format: “{self.hub.last_raw[:40]}”. "
+                       "Upload the final program to the ESP32 with PLOTTER_MODE false.")
             st.setStyleSheet(f"color: {WARN};")
         elif n == 0:
-            st.setText(f"… Port {self.args.port} deschis, dar ESP32 nu trimite nimic. "
-                       "Apăsați butonul EN de pe placă; verificați că e urcat programul final.")
+            st.setText(f"… Port {self.args.port} is open, but the ESP32 is not sending anything. "
+                       "Press the EN button on the board; check that the final program is uploaded.")
             st.setStyleSheet(f"color: {WARN};")
         else:
             last = self.hub.info[-1] if self.hub.info else ""
-            st.setText(f"✓ ESP32 conectat pe {self.args.port}" + (f"  ·  {last}" if last else ""))
+            st.setText(f"✓ ESP32 connected on {self.args.port}" + (f"  ·  {last}" if last else ""))
             st.setStyleSheet(f"color: {GOOD};")
 
     def on_card(self, uid):
@@ -870,7 +874,7 @@ class MainWindow(QMainWindow):
 
     def show_step(self):
         st, tp = self.steps[self.step_i], self.test_page
-        tp.step_no.setText(f"PASUL {self.step_i + 1} DIN {len(self.steps)}")
+        tp.step_no.setText(f"STEP {self.step_i + 1} OF {len(self.steps)}")
         tp.step_title.setText(st["title"])
         tp.instr.setText(st["instr"])
         tp.progress.setValue(0)
@@ -903,7 +907,7 @@ class MainWindow(QMainWindow):
         else:
             self.compute_results()
 
-    # ---------- bucla principala (~30 de cadre pe secunda)
+    # ---------- the main loop (~30 frames per second)
     def tick(self):
         if self.pages.currentWidget() is self.card_page:
             self.update_card_status()
@@ -931,8 +935,8 @@ class MainWindow(QMainWindow):
             if st["key"] == "scan":
                 self.scanner.update(lms, mask)
                 vision.draw_mask(frame, mask)
-                tp.coverage.setText(("✓ față" if self.scanner.seen_front else "○ față") + "    "
-                                    + ("✓ profil" if self.scanner.seen_side else "○ profil"))
+                tp.coverage.setText(("✓ front" if self.scanner.seen_front else "○ front") + "    "
+                                    + ("✓ side" if self.scanner.seen_side else "○ side"))
                 tp.progress.setValue(int(1000 * min(el / st["dur"], 1)))
                 done = el >= st["dur"] and (self.scanner.coverage_ok() or el >= st["dur"] * 1.6)
             elif st["key"] == "pushups":
@@ -944,8 +948,8 @@ class MainWindow(QMainWindow):
                 fb = c.feedback
                 if c.reps:
                     last = c.reps[-1]
-                    fb += (f"\nUltima: coborâre {last['coborare']:.1f} s · jos {last['jos']:.1f} s"
-                           f" · urcare {last['urcare']:.1f} s")
+                    fb += (f"\nLast one: down {last['coborare']:.1f} s · bottom {last['jos']:.1f} s"
+                           f" · up {last['urcare']:.1f} s")
                 tp.feedback.setText(fb)
                 tp.progress.setValue(int(1000 * min(n / st["reps"], 1)))
                 done = n >= st["reps"] or el >= st["dur"]
@@ -958,61 +962,61 @@ class MainWindow(QMainWindow):
         vision.draw_pose(frame, lms)
         tp.show_frame(frame)
 
-    # ---------- calculul rezultatelor
+    # ---------- computing the results
     def compute_results(self):
         r = {}
-        # INAINTE: puls in repaus, R-R, HRV
+        # BEFORE: resting heart rate, R-R, HRV
         pulse_pre, emg_pre = self.hub.segment(*self.bounds["pre"])
         m = sp.pulse_metrics(pulse_pre)
         if m:
             r.update(puls_repaus=m["bpm"], hrv=m["rmssd"], rr_ms=m["rr_ms"],
                      rr_mediu=float(np.mean(m["rr_ms"])))
-        # IN TIMPUL: flotari (camera: repetari, tehnica, tempo) + muschi (AD8232)
+        # DURING: push-ups (camera: repetitions, technique, tempo) + muscle (AD8232)
         _, emg_push = self.hub.segment(*self.bounds["pushups"])
         r["emg"] = sp.emg_metrics(emg_push, emg_pre)
         r["flotari"] = self.pushups.summary()
         r["tempo_scor"] = tempo.score((r["flotari"] or {}).get("tempo"))
-        # DUPA: recuperarea pulsului si HRV-ul dupa efort
+        # AFTER: heart rate recovery and HRV after exercise
         pulse_post, _ = self.hub.segment(*self.bounds["post"])
         r["scadere_puls"], r["puls_dupa_efort"], r["puls_final"] = sp.heart_rate_recovery(pulse_post)
         m2 = sp.pulse_metrics(pulse_post[-FS * 15:])
         r["hrv_dupa"] = m2["rmssd"] if m2 else None
-        # SCANARE + BODY FAT
+        # SCAN + BODY FAT
         r["scanare"] = self.scanner.summary(self.profile["inaltime"])
         r["body_fat"] = body_fat.estimate(self.profile, r["scanare"])
 
-        prev = profiles.last_session(self.uid)          # evaluarea anterioara, pentru comparatie
+        prev = profiles.last_session(self.uid)          # the previous assessment, for comparison
         self.results = r
         self.results_page.show_results(r, self.profile, prev)
         profiles.add_session(self.uid, progress.session_record(r, self.profile))
-        self.save_latest()                               # rezultatul complet + raportul PDF
+        self.save_latest()                               # the full result + the PDF report
         n = len((profiles.get(self.uid) or {}).get("sesiuni", []))
-        self.results_page.saved.setText(f"salvat pe cardul {self.uid} · evaluarea nr. {n}")
+        self.results_page.saved.setText(f"saved on card {self.uid} · assessment no. {n}")
         self.pages.setCurrentWidget(self.results_page)
 
-    # ---------- rezultatul complet si raportul PDF
+    # ---------- the full result and the PDF report
     def save_latest(self, ai_text=None):
-        """Salveaza ultimul rezultat (pentru telefon) si genereaza raportul PDF."""
+        """Saves the latest result (for the phone) and generates the PDF report."""
         try:
             summary = self.results_page.export_summary(ai_text)
             profiles.set_latest(self.uid, summary)
             report_pdf.build_pdf(summary, profiles.get(self.uid), report_pdf.latest_path(self.uid))
         except Exception as e:
-            print("[RAPORT] nu am putut salva rezultatul:", e)
+            print("[REPORT] could not save the result:", e)
 
     def download_report(self):
-        """Copiaza raportul in Documente si il deschide."""
+        """Copies the report to Documents and opens it."""
         import shutil
         src = report_pdf.latest_path(self.uid) if self.uid else None
         if not src or not os.path.exists(src):
-            self.results_page.saved.setText("Raportul nu e gata încă.")
+            self.results_page.saved.setText("The report is not ready yet.")
             return
         folder = os.path.join(os.path.expanduser("~"), "Documents", report_pdf.PRODUCT_NAME.replace(" ", "_"))
         os.makedirs(folder, exist_ok=True)
-        name = "".join(ch if ch.isalnum() else "_" for ch in self.profile.get("nume", "sportiv"))
-        dst = os.path.join(folder, f"Raport_{name}_{time.strftime('%Y-%m-%d_%H-%M')}.pdf")
+        name = "".join(ch if ch.isalnum() else "_" for ch in self.profile.get("nume", "athlete"))
+        dst = os.path.join(folder, f"Report_{name}_{time.strftime('%Y-%m-%d_%H-%M')}.pdf")
         shutil.copyfile(src, dst)
-        self.results_page.saved.setText(f"Raport salvat: {dst}")
+        self.results_page.saved.setText(f"Report saved: {dst}")
         QDesktopServices.openUrl(QUrl.fromLocalFile(dst))
 
     def closeEvent(self, e):
@@ -1025,19 +1029,19 @@ class MainWindow(QMainWindow):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Readiness Station")
-    ap.add_argument("--port", help="portul ESP32 (ex: COM3, /dev/ttyUSB0)")
-    ap.add_argument("--demo", action="store_true", help="senzori simulati")
-    ap.add_argument("--no-camera", action="store_true", help="camera simulata")
+    ap = argparse.ArgumentParser(description="CoraOne")
+    ap.add_argument("--port", help="the ESP32 port (e.g. COM3, /dev/ttyUSB0)")
+    ap.add_argument("--demo", action="store_true", help="simulated sensors")
+    ap.add_argument("--no-camera", action="store_true", help="simulated camera")
     ap.add_argument("--camera", type=int, default=0)
-    ap.add_argument("--quick", action="store_true", help="pasi mai scurti, pentru teste")
-    ap.add_argument("--auto", action="store_true", help="pasii pornesc singuri")
+    ap.add_argument("--quick", action="store_true", help="shorter steps, for testing")
+    ap.add_argument("--auto", action="store_true", help="the steps start by themselves")
     ap.add_argument("--fullscreen", action="store_true")
-    ap.add_argument("--no-server", action="store_true", help="fara aplicatia de telefon")
-    ap.add_argument("--web-port", type=int, default=8000, help="portul aplicatiei de telefon")
+    ap.add_argument("--no-server", action="store_true", help="without the phone app")
+    ap.add_argument("--web-port", type=int, default=8000, help="the phone app port")
     args = ap.parse_args()
     if not args.demo and not args.port:
-        ap.error("da --port COMx (cu senzori) sau --demo (fara senzori)")
+        ap.error("give --port COMx (with sensors) or --demo (without sensors)")
     app = QApplication(sys.argv)
     app.setStyleSheet(STYLE)
     app.setFont(QFont("Segoe UI", 10))

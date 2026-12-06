@@ -1,16 +1,16 @@
 """
-Serverul web pentru aplicatia de telefon. Ruleaza IN PARALEL cu fereastra desktop,
-intr-un fir de executie separat, si foloseste aceleasi date.
+The web server for the phone app. It runs IN PARALLEL with the desktop window,
+in a separate thread, and uses the same data.
 
-Telefonul (in aceeasi retea WiFi) deschide  http://<ip-laptop>:8000/?k=<cod>
-Codul de acces apare pe ecranul de start al aplicatiei (si in codul QR), ca doar
-cine e langa statie sa poata vedea datele sportivilor.
+The phone (on the same WiFi network) opens  http://<laptop-ip>:8000/?k=<code>
+The access code is shown on the app's start screen (and in the QR code), so that only
+someone next to the station can see the athletes' data.
 
-API (raspunsuri JSON; toate cer codul de acces ?k=... sau antetul X-Key):
-  GET /api/live            ce se intampla acum pe statie (pas, puls, muschi, flotari)
-  GET /api/sportivi        lista sportivilor cu ultima evaluare
-  GET /api/sportiv/<uid>   profilul, istoricul evaluarilor si ultimul rezultat complet
-  GET /api/raport/<uid>    ultimul raport PDF al sportivului (descarcare)
+API (JSON responses; all require the access code ?k=... or the X-Key header):
+  GET /api/live            what is happening on the station right now (step, pulse, muscle, push-ups)
+  GET /api/sportivi        the list of athletes with their latest assessment
+  GET /api/sportiv/<uid>   the profile, assessment history and latest full result
+  GET /api/raport/<uid>    the athlete's latest PDF report (download)
 """
 import json
 import os
@@ -30,7 +30,7 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "application/javascript; ch
 
 
 def local_ip():
-    """IP-ul laptopului in reteaua locala (nu trimite nimic pe internet)."""
+    """The laptop's IP on the local network (sends nothing over the internet)."""
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         s.connect(("10.255.255.255", 1))
@@ -54,9 +54,9 @@ def athlete_summary(uid, p):
 
 class StationServer:
     def __init__(self, live_provider, port=8000):
-        self.live_provider = live_provider     # functie care intoarce starea live (dict)
+        self.live_provider = live_provider     # function that returns the live state (dict)
         self.port = port
-        self.key = secrets.token_hex(3)        # cod de acces, nou la fiecare pornire
+        self.key = secrets.token_hex(3)        # access code, new on every start
         self.ip = local_ip()
         self.httpd = None
         self.error = None
@@ -69,7 +69,7 @@ class StationServer:
         server = self
 
         class Handler(BaseHTTPRequestHandler):
-            def log_message(self, *args):       # fara mesaje la fiecare cerere
+            def log_message(self, *args):       # no message for every request
                 pass
 
             def _send(self, code, body, ctype="application/json; charset=utf-8"):
@@ -95,7 +95,7 @@ class StationServer:
 
                 if path.startswith("/api/"):
                     if not self._authorized(q):
-                        return self._send(401, {"eroare": "cod de acces gresit"})
+                        return self._send(401, {"eroare": "wrong access code"})
                     try:
                         if path == "/api/live":
                             return self._send(200, server.live_provider())
@@ -109,13 +109,13 @@ class StationServer:
                             pdf = report_pdf.latest_path(uid)
                             p = profiles.get(uid)
                             if not p or not os.path.isfile(pdf):
-                                return self._send(404, {"eroare": "raportul nu exista inca"})
+                                return self._send(404, {"eroare": "the report does not exist yet"})
                             with open(pdf, "rb") as fh:
                                 data = fh.read()
-                            name = "".join(ch if ch.isalnum() else "_" for ch in p.get("nume", "sportiv"))
+                            name = "".join(ch if ch.isalnum() else "_" for ch in p.get("nume", "athlete"))
                             self.send_response(200)
                             self.send_header("Content-Type", "application/pdf")
-                            self.send_header("Content-Disposition", f'attachment; filename="Raport_{name}.pdf"')
+                            self.send_header("Content-Disposition", f'attachment; filename="Report_{name}.pdf"')
                             self.send_header("Content-Length", str(len(data)))
                             self.end_headers()
                             self.wfile.write(data)
@@ -124,29 +124,29 @@ class StationServer:
                             uid = path.rsplit("/", 1)[-1]
                             p = profiles.get(uid)
                             if not p:
-                                return self._send(404, {"eroare": "sportiv negasit"})
+                                return self._send(404, {"eroare": "athlete not found"})
                             return self._send(200, p)
-                    except Exception as e:                       # nu oprim serverul
+                    except Exception as e:                       # do not stop the server
                         return self._send(500, {"eroare": str(e)})
-                    return self._send(404, {"eroare": "adresa necunoscuta"})
+                    return self._send(404, {"eroare": "unknown address"})
 
-                # fisierele aplicatiei de telefon
+                # the phone app files
                 name = "index.html" if path in ("/", "") else path.lstrip("/")
                 full = os.path.normpath(os.path.join(WEB_DIR, name))
                 if not full.startswith(WEB_DIR) or not os.path.isfile(full):
-                    return self._send(404, "Nu exista", "text/plain; charset=utf-8")
+                    return self._send(404, "Not found", "text/plain; charset=utf-8")
                 with open(full, "rb") as f:
                     ext = os.path.splitext(full)[1]
                     return self._send(200, f.read(), TYPES.get(ext, "application/octet-stream"))
 
         try:
             self.httpd = ThreadingHTTPServer(("0.0.0.0", self.port), Handler)
-        except OSError as e:                     # portul e ocupat
-            self.error = f"portul {self.port} e ocupat ({e})"
+        except OSError as e:                     # the port is in use
+            self.error = f"port {self.port} is in use ({e})"
             print("[WEB]", self.error)
             return False
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
-        print(f"[WEB] Aplicatia de telefon: {self.url}")
+        print(f"[WEB] Phone app: {self.url}")
         return True
 
     def stop(self):
